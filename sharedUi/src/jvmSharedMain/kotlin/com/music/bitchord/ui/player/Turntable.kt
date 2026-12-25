@@ -98,7 +98,7 @@ object Turntable {
             right = width * 0.97f,
             bottom = height * 0.94f,
             corner = width * 0.055f,
-            color = 0x0DFFFFFF,
+            color = 0x12FFFFFF,
         )
         // El canto de la base, para que no sea un manchon parejo.
         out += Figure.Plate(
@@ -131,13 +131,13 @@ object Turntable {
         state: State,
         out: MutableList<Figure>,
     ) {
-        val sleeveW = width * 0.082f
-        val sleeveH = sleeveW * 1.42f
-        val baseY = height * 0.895f
-        val baseX = width * 0.605f
-        val step = sleeveW * 0.72f
+        val sleeveW = width * 0.068f
+        val sleeveH = sleeveW * 1.34f
+        val baseY = height * 0.875f
+        val baseX = width * 0.635f
+        val step = sleeveW * 0.86f
         val front = state.crateFront.coerceIn(0, CRATE_SIZE - 1)
-        val borde = maxOf(1f, radius * 0.014f)
+        val borde = maxOf(1f, radius * 0.011f)
         for (i in CRATE_SIZE - 1 downTo 0) {
             // La de adelante se dibuja ultima: queda arriba de las otras.
             val lift = if (i == front) sleeveH * 0.05f else 0f
@@ -147,11 +147,11 @@ object Turntable {
             // casi derechas, apenas abanicadas.
             val tilt = if (i == front) 4.5f else (-3f + i * 1.1f)
             val rad = tilt * PI.toFloat() / 180f
-            val alpha = if (i == front) 0.26f else 0.11f + 0.014f * (CRATE_SIZE - i)
+            val alpha = if (i == front) 0.15f else 0.055f + 0.009f * (CRATE_SIZE - i)
             // El borde: la misma funda un poco mas grande y un poco mas clara.
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad, grow = borde * 1.6f),
-                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.16f),
+                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.07f),
             )
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad),
@@ -262,7 +262,7 @@ object Turntable {
     ) {
         val pivotX = width * 0.735f
         val pivotY = height * 0.235f
-        val baseR = radius * 0.20f
+        val baseR = radius * 0.145f
 
         val haciaElBrazo = atan2(pivotY - cy, pivotX - cx)
         val needleAngle = haciaElBrazo - 4f * PI.toFloat() / 180f
@@ -275,12 +275,12 @@ object Turntable {
 
         // La base: sombra, cilindro y aro, en ese orden.
         out += Figure.Glow(pivotX + baseR * 0.10f, pivotY + baseR * 0.34f, baseR * 1.35f, 0x66000000)
-        out += Figure.Disc(pivotX, pivotY, baseR, 0xFF23232A.toInt())
-        out += Figure.Ring(pivotX, pivotY, baseR, 0x4DFFFFFF, maxOf(1.2f, baseR * 0.16f))
+        out += Figure.Disc(pivotX, pivotY, baseR, 0xFF1B1B21.toInt())
+        out += Figure.Ring(pivotX, pivotY, baseR, 0x33FFFFFF, maxOf(1.2f, baseR * 0.14f))
         out += Figure.Dot(pivotX, pivotY, baseR * 0.46f, 0xFF3A3A44.toInt())
 
         // El tubo: sale del pivote y va hasta el cabezal.
-        val headLength = width * 0.050f
+        val headLength = width * 0.058f
         val headX = needleX - ux * headLength
         val headY = needleY - uy * headLength
         out += Figure.Bar(
@@ -297,18 +297,18 @@ object Turntable {
             y0 = headY,
             x1 = needleX,
             y1 = needleY,
-            width = maxOf(3f, radius * 0.085f),
-            color = 0xFFF2F2F6.toInt(),
+            width = maxOf(3f, radius * 0.062f),
+            color = 0xFFEDEDF2.toInt(),
         )
         out += Figure.Dot(needleX, needleY, radius * 0.030f, 0xFFFFFFFF.toInt())
         // El contrapeso, del otro lado del pivote.
         out += Figure.Bar(
-            x0 = pivotX - ux * baseR * 1.5f,
-            y0 = pivotY - uy * baseR * 1.5f,
+            x0 = pivotX - ux * baseR * 1.15f,
+            y0 = pivotY - uy * baseR * 1.15f,
             x1 = pivotX,
             y1 = pivotY,
-            width = maxOf(2f, radius * 0.070f),
-            color = 0xB3FFFFFF.toInt(),
+            width = maxOf(2f, radius * 0.055f),
+            color = 0x8CFFFFFF.toInt(),
         )
     }
 
