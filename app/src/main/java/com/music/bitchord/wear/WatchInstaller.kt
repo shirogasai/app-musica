@@ -2,7 +2,6 @@ package com.music.bitchord.wear
 
 import android.content.Context
 import android.net.Uri
-import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.util.Log
@@ -63,8 +62,6 @@ object WatchInstaller {
     private const val TAG = "BitChordWear"
     private const val APK_ASSET = "wear/BitChordWear.apk"
     private const val SHA_ASSET = "wear/BitChordWear.sha256"
-    private const val PAIRING_SERVICE = "_adb-tls-pairing._tcp"
-    private const val CONNECT_SERVICE = "_adb-tls-connect._tcp"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -234,44 +231,20 @@ object WatchInstaller {
         return target
     }
 
-    // ---- The first install, over Wireless debugging ----
-
-    private var nsd: NsdManager? = null
-    private val listeners = mutableListOf<NsdManager.DiscoveryListener>()
-
-    @Volatile private var pairingHost: String? = null
-    @Volatile private var pairingPort: Int = 0
-
-    /** host → the port its ADB server accepts connections on, once paired. */
-    private val connectPorts = java.util.concurrent.ConcurrentHashMap<String, Int>()
-
-    /** Starts looking on the Wi-Fi for a watch showing its pairing code. */
+    /**
+     * El primer emparejamiento por ADB inalambrico ya no existe en este fork: la
+     * libreria ADB se quito a proposito (ver README, "Decisiones"). La pantalla
+     * sigue pudiendo instalar por la capa de datos de Wear OS, que es el camino
+     * normal y el que funciona sin depuracion.
+     */
     fun startPairing(context: Context) {
-        val app = context.applicationContext
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            _pairing.value = WatchPairingState.Failed("unsupported")
-            return
-        }
-        stopPairing()
-        _pairing.value = WatchPairingState.Searching
-        val manager = app.getSystemService(NsdManager::class.java) ?: return
-        nsd = manager
-        discover(manager, PAIRING_SERVICE) { host, port ->
-            pairingHost = host
-            pairingPort = port
-            if (_pairing.value is WatchPairingState.Searching) _pairing.value = WatchPairingState.Found(host)
-        }
-        discover(manager, CONNECT_SERVICE) { host, port -> connectPorts[host] = port }
+        _pairing.value = WatchPairingState.Failed("unsupported")
     }
 
     fun stopPairing() {
-        nsd?.let { manager -> listeners.forEach { runCatching { manager.stopServiceDiscovery(it) } } }
-        listeners.clear()
-        nsd = null
         if (_pairing.value !is WatchPairingState.Installed) _pairing.value = WatchPairingState.Idle
     }
 
-    /** Pairs with the code the watch is showing, connects, and installs the bundled APK. */
     /**
      * Instalar por ADB inalambrico ya no existe en este fork: la libreria ADB se
      * quito a proposito (ver README, "Decisiones"). El camino normal, el de la
