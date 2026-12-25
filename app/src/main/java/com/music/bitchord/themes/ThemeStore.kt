@@ -2,6 +2,7 @@ package com.music.bitchord.themes
 
 import android.content.Context
 import android.net.Uri
+import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
@@ -75,6 +76,9 @@ object ThemeStore {
         val target = _themes.value.firstOrNull { it.spec.id == id } ?: return false
         prefs(app).edit().putString(KEY_ACTIVE, target.spec.id).apply()
         _active.value = target
+        // Un tema que trae mueble lo enciende al ponerse. Apagarlo es decision
+        // del usuario y se hace con el interruptor, no cambiando de tema.
+        if (target.spec.deck) AppSettings.setTurntableDeck(true)
         return true
     }
 

@@ -40,6 +40,14 @@ data class ThemeSpec(
      * opcional; un tema sin `art` se ve exactamente como antes.
      */
     val art: ThemeArt = ThemeArt(),
+    /**
+     * Si el tema trae el mueble del tocadiscos en el reproductor.
+     *
+     * Un tema que trae mueble lo enciende al aplicarse: no hay que ir a buscar
+     * un interruptor a Ajustes para lo que el tema ya implica. El interruptor
+     * sigue existiendo como opcion avanzada para prenderlo o apagarlo a mano.
+     */
+    val deck: Boolean = false,
 ) {
     val displayName: String get() = name.ifBlank { id }
 

@@ -43,5 +43,6 @@
   "typography": {
     "font": "sfpro",
     "scale": 1.02
-  }
+  },
+  "deck": true
 }
