@@ -1621,4 +1621,23 @@
     <string name="connect_footer">같은 Wi-Fi 또는 이더넷 네트워크, 이 휴대전화의 핫스팟, USB 테더링에서 작동합니다. 페어링한 PC는 다시 시작하거나 IP 주소가 바뀌어도 자동으로 다시 연결됩니다.</string>
     <string name="connect_download_pc">PC용 BitChord 다운로드</string>
     <string name="connect_download_pc_subtitle">데스크톱 앱, GitHub에서 무료</string>
+    <!-- Theme strings: English text, pending translation (added 2026-12-25). -->
+    <string name="theme_default_look">Default look</string>
+    <string name="theme_default_look_subtitle">The look the app ships with.</string>
+    <string name="theme_active">On</string>
+    <string name="theme_import">Import a theme (.json)</string>
+    <string name="theme_copy_template">Copy a template</string>
+    <string name="theme_share">Share</string>
+    <string name="theme_delete">Delete</string>
+    <string name="theme_delete_title">Delete this theme?</string>
+    <string name="theme_delete_message">%1$s will be removed from this device. The themes the app ships with stay.</string>
+    <string name="theme_imported">Theme imported: %1$s</string>
+    <string name="theme_import_failed">Could not import: %1$s</string>
+    <string name="theme_template_copied">Template copied. Paste it into a .json file.</string>
+    <string name="theme_included">Included</string>
+    <string name="theme_by_author">by %1$s</string>
+    <string name="theme_help">A theme is a JSON file. Anyone can write one in a text editor and import it here: colors, corner radius and type size. It applies without rebuilding the app.</string>
+    <string name="theme_deleted">Theme deleted</string>
+    <string name="themes">Themes</string>
+    <string name="themes_subtitle">Colors, corners and type, all at once.</string>
 </resources>
