@@ -48,7 +48,9 @@ class KanaRomajiTest {
     @Test
     fun lo_que_no_es_kana_queda_igual() {
         assertEquals("Tokyo 2026", KanaRomaji.convert("Tokyo 2026"))
-        assertEquals("さくら、さくら", KanaRomaji.convert("さくら、さくら"))
+        // La coma ideografica no es kana: se queda como esta, y el kana de
+        // alrededor se translitera igual.
+        assertEquals("sakura、sakura", KanaRomaji.convert("さくら、さくら"))
         // El kanji no se toca (leerlo necesita diccionario y esta version no lo
         // trae), pero el kana que lo rodea si se translitera.
         assertEquals("東京hatoukyou", KanaRomaji.convert("東京はとうきょう"))
