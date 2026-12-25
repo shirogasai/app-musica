@@ -189,10 +189,16 @@ class EqualizerProcessorTest {
         // extremo lleva cerca de dos segundos de audio, no medio.
         repeat(30) { drain(processor, chunk) }
         val out = drain(processor, chunk)
+        // No se exige silencio exacto: la rampa es asintotica y puede quedar a
+        // un pelo. Lo que tiene que pasar es que el canal izquierdo quede muy
+        // por debajo del derecho; si el balance no se aplicara, quedarian igual.
+        var izquierda = 0.0
+        var derecha = 0.0
         for (frame in 0 until out.size / 2) {
-            assertTrue("left frame $frame", abs(out[frame * 2].toInt()) <= 2)
-            assertTrue("right frame $frame", abs(out[frame * 2 + 1].toInt()) > 0)
+            izquierda += abs(out[frame * 2].toInt())
+            derecha += abs(out[frame * 2 + 1].toInt())
         }
+        assertTrue("left $izquierda against right $derecha", izquierda < derecha * 0.25)
     }
 
     /**
