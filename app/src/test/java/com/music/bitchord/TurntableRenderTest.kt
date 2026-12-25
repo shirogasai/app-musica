@@ -29,10 +29,14 @@ class TurntableRenderTest {
         figures.forEachIndexed { index, figure ->
             if (index > 0) sb.append(',')
             when (figure) {
-                is Turntable.Figure.Disc -> sb.append("{\"t\":\"circle\",\"c\":")
-                    .append(figure.color)
-                    .append(",\"cx\":").append(figure.cx).append(",\"cy\":").append(figure.cy)
-                    .append(",\"r\":").append(figure.radius).append(",\"sw\":0}")
+                is Turntable.Figure.Disc -> {
+                    sb.append("{\"t\":\"circle\",\"c\":")
+                        .append(figure.color)
+                        .append(",\"cx\":").append(figure.cx).append(",\"cy\":").append(figure.cy)
+                        .append(",\"r\":").append(figure.radius).append(",\"sw\":0")
+                    figure.texture?.let { sb.append(",\"tex\":\"").append(it).append('"') }
+                    sb.append('}')
+                }
 
                 is Turntable.Figure.Ring -> sb.append("{\"t\":\"circle\",\"c\":")
                     .append(figure.color)
@@ -49,7 +53,9 @@ class TurntableRenderTest {
                     .append(figure.color)
                     .append(",\"l\":").append(figure.left).append(",\"t0\":").append(figure.top)
                     .append(",\"r\":").append(figure.right).append(",\"b\":").append(figure.bottom)
-                    .append(",\"rad\":").append(figure.corner).append('}')
+                    .append(",\"rad\":").append(figure.corner)
+                    .append(figure.texture?.let { ",\"tex\":\"$it\"" } ?: "")
+                    .append('}')
 
                 is Turntable.Figure.Dot -> sb.append("{\"t\":\"circle\",\"c\":")
                     .append(figure.color)

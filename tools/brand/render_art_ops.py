@@ -11,6 +11,7 @@ Uso:
 """
 import json
 import math
+import os
 import sys
 
 from PIL import Image, ImageDraw
@@ -77,6 +78,50 @@ def radial(cx, cy, radius, color, size):
     return capa
 
 
+_TEX_DIR = None
+_TEX_CACHE = {}
+
+
+def texture(name):
+    """La textura de un asset, ya cargada. None si no hay carpeta o no existe."""
+    if _TEX_DIR is None or not name:
+        return None
+    if name in _TEX_CACHE:
+        return _TEX_CACHE[name]
+    for ext in (".webp", ".png"):
+        ruta = os.path.join(_TEX_DIR, name + ext)
+        if os.path.exists(ruta):
+            im = Image.open(ruta).convert("RGB")
+            _TEX_CACHE[name] = im
+            return im
+    _TEX_CACHE[name] = None
+    return None
+
+
+def _cover(im, w, h):
+    """La textura escalada para cubrir (w, h) sin deformarse, recortada al centro."""
+    w = max(1, int(w)); h = max(1, int(h))
+    esc = max(w / im.width, h / im.height)
+    out = im.resize((max(1, int(im.width * esc + 0.5)), max(1, int(im.height * esc + 0.5))), Image.LANCZOS)
+    x = (out.width - w) // 2
+    y = (out.height - h) // 2
+    return out.crop((x, y, x + w, y + h))
+
+
+def _paste_textured(img, mascara, caja, nombre):
+    """Pega la textura adentro de la mascara, en la caja dada."""
+    im = texture(nombre)
+    if im is None:
+        return False
+    x0, y0, x1, y1 = [int(round(v)) for v in caja]
+    w = max(1, x1 - x0); h = max(1, y1 - y0)
+    capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    capa.paste(_cover(im, w, h), (x0, y0))
+    capa.putalpha(mascara)
+    img.alpha_composite(capa)
+    return True
+
+
 def draw_ops(data, scale=1.0):
     w = int(data["width"] * scale)
     h = int(data["height"] * scale)
@@ -93,13 +138,20 @@ def draw_ops(data, scale=1.0):
             )
             img = Image.alpha_composite(img, layer)
         elif kind == "rrect":
-            layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            ImageDraw.Draw(layer).rounded_rectangle(
-                [op["l"] * scale, op["t0"] * scale, op["r"] * scale, op["b"] * scale],
-                radius=op.get("rad", 0) * scale,
-                fill=rgba(op["c"]),
-            )
-            img = Image.alpha_composite(img, layer)
+            caja = [op["l"] * scale, op["t0"] * scale, op["r"] * scale, op["b"] * scale]
+            radio = op.get("rad", 0) * scale
+            mascara = Image.new("L", (w, h), 0)
+            ImageDraw.Draw(mascara).rounded_rectangle(caja, radius=radio, fill=255)
+            if op.get("tex") and _paste_textured(img, mascara, caja, op["tex"]):
+                # El color sigue mandando el velo: el alfa del op va arriba de
+                # la textura, para poder apagarla como cualquier otra figura.
+                velo = Image.new("RGBA", (w, h), rgba(op["c"]))
+                velo.putalpha(mascara.point(lambda v: int(v * (op["c"] >> 24 & 0xFF) / 255)))
+                img = Image.alpha_composite(img, velo)
+            else:
+                layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                ImageDraw.Draw(layer).rounded_rectangle(caja, radius=radio, fill=rgba(op["c"]))
+                img = Image.alpha_composite(img, layer)
         elif kind == "glow":
             img = Image.alpha_composite(
                 img,
@@ -113,9 +165,14 @@ def draw_ops(data, scale=1.0):
             img = Image.alpha_composite(img, layer)
         elif kind == "circle":
             cx, cy, r = op["cx"] * scale, op["cy"] * scale, op["r"] * scale
+            box = [cx - r, cy - r, cx + r, cy + r]
+            if op.get("tex") and not op.get("sw", 0) > 0:
+                mascara = Image.new("L", (w, h), 0)
+                ImageDraw.Draw(mascara).ellipse(box, fill=255)
+                if _paste_textured(img, mascara, box, op["tex"]):
+                    continue
             layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             d = ImageDraw.Draw(layer)
-            box = [cx - r, cy - r, cx + r, cy + r]
             if op.get("sw", 0) > 0:
                 d.ellipse(box, outline=rgba(op["c"]), width=max(1, int(op["sw"] * scale)))
             else:
@@ -156,8 +213,14 @@ def draw_ops(data, scale=1.0):
 
 
 def main():
-    src, dst = sys.argv[1], sys.argv[2]
-    scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
+    global _TEX_DIR
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for i, a in enumerate(sys.argv):
+        if a == "--textures" and i + 1 < len(sys.argv):
+            _TEX_DIR = sys.argv[i + 1]
+            args = [v for v in args if v != sys.argv[i + 1]]
+    src, dst = args[0], args[1]
+    scale = float(args[2]) if len(args) > 2 else 1.0
     data = json.load(open(src, encoding="utf-8"))
     img = draw_ops(data, scale * SS)
     img = img.resize((int(data["width"] * scale), int(data["height"] * scale)), Image.LANCZOS)

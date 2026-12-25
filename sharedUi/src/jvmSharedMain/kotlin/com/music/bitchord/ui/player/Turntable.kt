@@ -23,11 +23,25 @@ object Turntable {
     /** Cuantas fundas se ven en la caja, contando la que esta adelante. */
     const val CRATE_SIZE = 6
 
+    /** Las texturas que trae la app, por nombre. */
+    const val WOOD = "plinth-wood"
+    const val METAL = "plinth-metal"
+
     /** Los surcos del disco: pocos, porque a tamano de telefono se leen como textura. */
     private const val GROOVES = 14
 
     sealed interface Figure {
-        data class Disc(val cx: Float, val cy: Float, val radius: Float, val color: Int) : Figure
+        /**
+         * Un disco. Con [texture] se pinta con esa textura (el plato de metal);
+         * sin ella, con [color].
+         */
+        data class Disc(
+            val cx: Float,
+            val cy: Float,
+            val radius: Float,
+            val color: Int,
+            val texture: String? = null,
+        ) : Figure
         data class Ring(
             val cx: Float,
             val cy: Float,
@@ -47,6 +61,11 @@ object Turntable {
             val width: Float,
             val color: Int,
         ) : Figure
+        /**
+         * Una placa redondeada. Con [texture] se pinta con esa textura (la
+         * madera de la base); sin ella, con [color], que ademas queda encima
+         * como velo.
+         */
         data class Plate(
             val left: Float,
             val top: Float,
@@ -54,6 +73,7 @@ object Turntable {
             val bottom: Float,
             val corner: Float,
             val color: Int,
+            val texture: String? = null,
         ) : Figure
     }
 
@@ -98,7 +118,8 @@ object Turntable {
             right = width * 0.97f,
             bottom = height * 0.94f,
             corner = width * 0.055f,
-            color = 0x12FFFFFF,
+            color = 0x1A000000,
+            texture = WOOD,
         )
         // El canto de la base, para que no sea un manchon parejo.
         out += Figure.Plate(
@@ -149,15 +170,15 @@ object Turntable {
             // casi derechas, apenas abanicadas.
             val tilt = if (i == front) 4.5f else (-3f + i * 1.1f)
             val rad = tilt * PI.toFloat() / 180f
-            val alpha = if (i == front) 0.13f else 0.035f + 0.007f * (CRATE_SIZE - i)
+            val alpha = if (i == front) 0.92f else 0.62f + 0.05f * (CRATE_SIZE - i)
             // El borde: la misma funda un poco mas grande y un poco mas clara.
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad, grow = borde * 1.6f),
-                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.09f),
+                color = withAlpha(0xFF0E0C0B.toInt(), alpha),
             )
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad),
-                color = withAlpha(0xFFFFFFFF.toInt(), alpha),
+                color = withAlpha(0xFF171412.toInt(), alpha),
             )
         }
         // La barandilla de la caja, para que las fundas no floten.
@@ -196,7 +217,7 @@ object Turntable {
     /** El plato: el aro de metal, su sombra y las marcas de estrobo. */
     private fun platter(cx: Float, cy: Float, radius: Float, out: MutableList<Figure>) {
         out += Figure.Disc(cx, cy + radius * 0.035f, radius * 1.02f, 0x45000000)
-        out += Figure.Disc(cx, cy, radius * 1.04f, 0x1FFFFFFF)
+        out += Figure.Disc(cx, cy, radius * 1.04f, 0x14FFFFFF, texture = METAL)
         out += Figure.Ring(cx, cy, radius, 0x38FFFFFF, maxOf(1.5f, radius * 0.030f))
         for (i in 0 until 3) {
             val a = (-118f + i * 28f) * PI.toFloat() / 180f
@@ -285,13 +306,23 @@ object Turntable {
         val headLength = width * 0.058f
         val headX = needleX - ux * headLength
         val headY = needleY - uy * headLength
+        // El tubo se lee como un cilindro: el canto oscuro abajo y el cuerpo
+        // claro arriba, un pelo corrido.
+        out += Figure.Bar(
+            x0 = pivotX,
+            y0 = pivotY + radius * 0.012f,
+            x1 = headX,
+            y1 = headY + radius * 0.012f,
+            width = maxOf(2f, radius * 0.055f),
+            color = 0x8A5A5F66.toInt(),
+        )
         out += Figure.Bar(
             x0 = pivotX,
             y0 = pivotY,
             x1 = headX,
             y1 = headY,
-            width = maxOf(2f, radius * 0.045f),
-            color = 0xD9E8E8EE.toInt(),
+            width = maxOf(2f, radius * 0.040f),
+            color = 0xE6E9EDF2.toInt(),
         )
         // El cabezal: mas grueso que el tubo, y un poco mas oscuro.
         out += Figure.Bar(
