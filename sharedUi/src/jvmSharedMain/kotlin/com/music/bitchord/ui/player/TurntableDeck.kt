@@ -62,7 +62,7 @@ object Tocadiscos {
     const val PIVOTE_Y = 821f
 
     /** Cuanto se aparta el brazo del disco cuando esta en su descanso. */
-    const val BRAZO_REPOSO = 15f
+    const val BRAZO_REPOSO = 8f
 
     /**
      * 33 vueltas y un tercio por minuto: una vuelta cada 1800 ms, o sea
