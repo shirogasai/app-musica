@@ -4904,6 +4904,9 @@ fun NowPlayingScreen(
                             playing = isPlaying,
                             hayPista = song != null,
                             velocidad45 = velocidad45,
+                            // La portada de la cancion es la cara del disco: los
+                            // surcos y la luz van encima, sobre la misma pieza.
+                            caratula = rememberCoverBitmap(remoteArt),
                             // Las cinco piezas salen del APK: son su foto, no
                             // un dibujo. Sin ellas, figuras como antes.
                             layer = { nombre -> PlayerSettings.turntableLayer(nombre) },

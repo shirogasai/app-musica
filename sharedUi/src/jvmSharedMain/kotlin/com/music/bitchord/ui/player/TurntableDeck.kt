@@ -29,6 +29,12 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import com.music.bitchord.ui.graphics.toImageBitmap
 import kotlin.math.roundToInt
 
 /**
@@ -148,6 +154,12 @@ fun TurntableDeck(
     playing: Boolean = false,
     hayPista: Boolean = false,
     velocidad45: Boolean = false,
+    /**
+     * La portada de la cancion. Si viene, ES la superficie del disco: se recorta
+     * en circulo y los surcos van encima, asi que el disco y la portada son la
+     * misma pieza. Sin portada se dibuja el vinilo de la foto.
+     */
+    caratula: ImageBitmap? = null,
     layer: (String) -> ImageBitmap? = { null },
     onPlayPause: () -> Unit = {},
     onAnterior: () -> Unit = {},
@@ -159,6 +171,7 @@ fun TurntableDeck(
 ) {
     val mueble = layer("base")
     val disco = layer("disco")
+    val surcos = layer("surcos")
     val luz = layer("luz")
     val brazo = layer("brazo")
     val sombra = layer("sombra")
@@ -286,14 +299,52 @@ fun TurntableDeck(
             val cy = Tocadiscos.PIN_Y * escala
             val lado = (r * 2f).roundToInt()
             rotate(giro.floatValue, pivot = Offset(cx, cy)) {
-                drawImage(
-                    image = disco,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(disco.width, disco.height),
-                    dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
-                    dstSize = IntSize(lado, lado),
-                    filterQuality = FilterQuality.High,
-                )
+                if (caratula != null) {
+                    // La portada, recortada en circulo, es la cara del disco.
+                    val m = minOf(caratula.width, caratula.height)
+                    val circulo = Path().apply {
+                        addOval(
+                            androidx.compose.ui.geometry.Rect(
+                                Offset(cx - r, cy - r),
+                                androidx.compose.ui.geometry.Size(r * 2f, r * 2f),
+                            ),
+                        )
+                    }
+                    clipPath(circulo) {
+                    drawImage(
+                        image = caratula,
+                        srcOffset = IntOffset(
+                            (caratula.width - m) / 2,
+                            (caratula.height - m) / 2,
+                        ),
+                        srcSize = IntSize(m, m),
+                        dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
+                        dstSize = IntSize(lado, lado),
+                        filterQuality = FilterQuality.High,
+                    )
+                    // Los surcos van encima y giran con el disco: son parte de el.
+                    if (surcos != null) {
+                        drawImage(
+                            image = surcos,
+                            srcOffset = IntOffset.Zero,
+                            srcSize = IntSize(surcos.width, surcos.height),
+                            dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
+                            dstSize = IntSize(lado, lado),
+                            blendMode = BlendMode.Multiply,
+                            filterQuality = FilterQuality.High,
+                        )
+                    }
+                    }
+                } else {
+                    drawImage(
+                        image = disco,
+                        srcOffset = IntOffset.Zero,
+                        srcSize = IntSize(disco.width, disco.height),
+                        dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
+                        dstSize = IntSize(lado, lado),
+                        filterQuality = FilterQuality.High,
+                    )
+                }
             }
             if (luz != null) {
                 drawImage(
@@ -580,4 +631,30 @@ private fun cubrir(imagenAncho: Int, imagenAlto: Int, cajaAncho: Int, cajaAlto: 
     val ancho = (cajaAncho / escala).toInt().coerceIn(1, imagenAncho)
     val alto = (cajaAlto / escala).toInt().coerceIn(1, imagenAlto)
     return intArrayOf((imagenAncho - ancho) / 2, (imagenAlto - alto) / 2, ancho, alto)
+}
+
+/**
+ * La portada de la cancion, como imagen, para que sea la cara del disco.
+ *
+ * Se pide a 640 px: el disco ocupa media pantalla como mucho, y mas resolucion
+ * que eso solo gasta memoria. Null mientras carga o si no hay portada, y ahi el
+ * tocadiscos dibuja el vinilo de la foto, que es como estaba antes.
+ */
+@Composable
+internal fun rememberCoverBitmap(url: String?): ImageBitmap? {
+    val context: PlatformContext = LocalPlatformContext.current
+    var imagen by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        if (url.isNullOrBlank()) {
+            imagen = null
+            return@LaunchedEffect
+        }
+        imagen = runCatching {
+            val pedido = ImageRequest.Builder(context).data(url).size(640).build()
+            (SingletonImageLoader.get(context).execute(pedido) as? SuccessResult)
+                ?.image
+                ?.toImageBitmap()
+        }.getOrNull()
+    }
+    return imagen
 }
