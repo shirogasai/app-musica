@@ -10,6 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Lo barato primero. Este job no compila nada: revisa en segundos que cada
+  # idioma que la app ofrece tenga todas las claves de values/strings.xml. Antes
+  # ese error solo se veía después de una compilación completa.
+  strings:
+    name: Strings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every offered language has every key
+        run: python3 tools/check_locale_strings.py
+
   android:
     name: Android
     runs-on: ubuntu-latest
@@ -22,7 +34,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      # El primer build de un fork siempre es lento; los siguientes no tienen
+      # por qué serlo. setup-gradle guarda el Gradle User Home y arma la clave
+      # con el hash de los archivos de dependencias: tocar un .kt no la invalida,
+      # tocar build.gradle.kts sí.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
 
       - name: Write local.properties
         run: |
@@ -44,7 +63,7 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Tests
-        run: ./gradlew testDevDebugUnitTest
+        run: ./gradlew testDevDebugUnitTest --build-cache
 
       - name: Build the dev APK
         run: ./gradlew assembleDevDebug
