@@ -913,6 +913,27 @@ private fun SlidingPlayerDeck(
  */
 @Composable
 @OptIn(ExperimentalHazeApi::class, ExperimentalHazeMaterialsApi::class)
+/**
+ * Cómo convive el mueble del tocadiscos con el resto del reproductor.
+ *
+ * Con el mueble a ancho completo el reproductor mide más que la pantalla y los
+ * controles quedan abajo del pliegue. Hay dos salidas y esta constante elige:
+ *
+ * - [COMPLETO]: como está hoy. El mueble a ancho completo, los controles debajo,
+ *   y hay que deslizar para llegar a ellos.
+ * - [MUEBLE_MANDA]: el mueble ocupa la pantalla y se van la barra de volumen y la
+ *   fila de play/anterior/siguiente, porque esas funciones ya están en sus teclas.
+ *   Queda el mueble, la barra de la canción y la fila de abajo.
+ * - [MUEBLE_ENCOGE]: se queda todo y el mueble se dibuja más angosto, a la altura
+ *   que sobra, con margen a los lados.
+ *
+ * Cambiar esta línea es todo lo que hace falta para pasar de una a otra. Hoy está
+ * en [COMPLETO] porque la decisión es de Shiro y todavía no la tomó.
+ */
+private enum class ModoMueble { COMPLETO, MUEBLE_MANDA, MUEBLE_ENCOGE }
+
+private val MODO_MUEBLE = ModoMueble.COMPLETO
+
 fun NowPlayingScreen(
     song: Song,
     /** Who selected this track in the active Listen Together session. */
@@ -4872,7 +4893,9 @@ fun NowPlayingScreen(
                             // apoyada. La app no recorta nada mas, para que lo
                             // que se ve sea exactamente lo que se aprobo.
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .fillMaxWidth(
+                                    if (MODO_MUEBLE == ModoMueble.MUEBLE_ENCOGE) 0.78f else 1f,
+                                )
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                                 .aspectRatio(Tocadiscos.MARCO_ASPECTO),
                             // Gira solo mientras suena: al pausar frena, y sin
@@ -4991,7 +5014,10 @@ fun NowPlayingScreen(
                                 (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
                         )
                     }
-                    if (!hideVolumeBar) {
+                    // Con el mueble mandando, la barra de volumen y la fila de
+                    // transporte no van: esas funciones son las teclas del mueble.
+                    val transporteEnPantalla = !(turntableOn && MODO_MUEBLE == ModoMueble.MUEBLE_MANDA)
+                    if (!hideVolumeBar && transporteEnPantalla) {
                         // The transport rides midway between the two blocks it
                         // separates: the scrubber above it, and the volume bar and
                         // toggle row below, which sit close enough together to read
