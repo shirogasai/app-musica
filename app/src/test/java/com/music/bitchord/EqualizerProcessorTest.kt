@@ -163,9 +163,28 @@ class EqualizerProcessorTest {
     @Test
     fun `a switched-off equaliser hands the signal back untouched`() {
         val processor = EqualizerProcessor()
-        processor.setTuning(enabled = false, curve = manualCurve(EqualizerPreset.ROCK.bands), balance = 0.5f)
+        processor.setTuning(enabled = false, curve = manualCurve(EqualizerPreset.ROCK.bands), balance = 0f)
         val input = stereoTone(1_000.0)
         assertArrayEqualsShort(input, run(processor, input))
+    }
+
+    /**
+     * El balance no es parte del ecualizador: es un control del mueble, y tiene
+     * que sonar aunque la curva este apagada. Apagado con el balance centrado
+     * la senal sale intacta; apagado con balance descentrado solo se recorta un
+     * canal, que es lo que se le pide a un balance.
+     */
+    @Test
+    fun `a switched-off equaliser still applies the balance`() {
+        val processor = EqualizerProcessor()
+        processor.setTuning(enabled = false, curve = manualCurve(EqualizerPreset.ROCK.bands), balance = 1f)
+        val out = run(processor, stereoTone(1_000.0))
+        // La ultima cuarta parte: la rampa del balance ya llego a su sitio.
+        val desde = (out.size / 2) * 3 / 4
+        for (frame in desde until out.size / 2) {
+            assertEquals("left frame $frame", 0, out[frame * 2].toInt())
+            assertTrue("right frame $frame", abs(out[frame * 2 + 1].toInt()) > 0)
+        }
     }
 
     /**
