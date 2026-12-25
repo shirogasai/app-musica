@@ -4,6 +4,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +61,9 @@ import com.music.bitchord.R
 import com.music.bitchord.themes.InstalledTheme
 import com.music.bitchord.themes.ThemeSource
 import com.music.bitchord.themes.ThemeStore
+import com.music.bitchord.themes.isBlank
 import com.music.bitchord.themes.parseHexColor
+import com.music.bitchord.ui.theme.drawThemeArt
 
 /**
  * La galeria de temas: los que trae la app, los que importo el usuario, y el
@@ -274,26 +277,36 @@ private fun ThemeSwatches(theme: InstalledTheme) {
     val accent = colors["primary"]?.let(::parseHexColor) ?: scheme.primary
     val back = colors["background"]?.let(::parseHexColor) ?: scheme.background
     val surface = colors["surfaceVariant"]?.let(::parseHexColor) ?: scheme.surfaceVariant
-    Row(
+    Box(
         modifier = Modifier
             .size(44.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(back),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .background(accent),
-        )
-        Spacer(Modifier.width(3.dp))
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .clip(CircleShape)
-                .background(surface),
-        )
+        // Si el tema trae arte, la miniatura lo muestra: es la diferencia entre
+        // ver una paleta y ver el tema.
+        val art = theme.spec.art
+        if (!art.isBlank()) {
+            Canvas(Modifier.matchParentSize()) { drawThemeArt(art, back) }
+        }
+        Row(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(accent),
+            )
+            Spacer(Modifier.width(3.dp))
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(surface),
+            )
+        }
     }
 }

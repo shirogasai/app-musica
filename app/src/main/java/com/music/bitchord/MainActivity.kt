@@ -395,11 +395,14 @@ import com.music.bitchord.ui.replay.ReplayShareSheet
 import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
+import com.music.bitchord.themes.ThemeStore
+import com.music.bitchord.themes.isBlank
 import com.music.bitchord.ui.theme.BitChordTheme
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
 import com.music.bitchord.data.canvas.keyColors
 import com.music.bitchord.ui.theme.SystemBarIcons
+import com.music.bitchord.ui.theme.drawThemeArt
 import com.music.bitchord.ui.utils.guardSheetFromContentTouches
 import com.music.bitchord.ui.utils.rememberIosOverscrollFactory
 import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
@@ -490,9 +493,15 @@ class MainActivity : AppCompatActivity() {
                 // the floor the pages have always been drawn against, so it is
                 // laid down here too and the recording is opaque like the screen.
                 val windowBackground = MaterialTheme.colorScheme.background
-                val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
+                // El arte del tema se pinta aca, en la misma capa que el fondo:
+                // queda detras de todo, y de paso el vidrio de las barras lo
+                // desenfoca como desenfoca el fondo.
+                val activeTheme by ThemeStore.active.collectAsStateWithLifecycle()
+                val themeArt = activeTheme?.spec?.art?.takeIf { !it.isBlank() }
+                val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground, themeArt) {
                     {
                         drawRect(windowBackground)
+                        themeArt?.let { drawThemeArt(it) }
                         drawContent()
                     }
                 }

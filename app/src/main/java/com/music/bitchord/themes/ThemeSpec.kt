@@ -35,6 +35,11 @@ data class ThemeSpec(
     val colors: Map<String, String> = emptyMap(),
     val shapes: ThemeShapes = ThemeShapes(),
     val typography: ThemeTypography = ThemeTypography(),
+    /**
+     * Lo que se dibuja detras del contenido: degradados, flores, bombillas. Es
+     * opcional; un tema sin `art` se ve exactamente como antes.
+     */
+    val art: ThemeArt = ThemeArt(),
 ) {
     val displayName: String get() = name.ifBlank { id }
 

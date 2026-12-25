@@ -58,6 +58,58 @@ Para volver al aspecto de siempre: **Aspecto original**, arriba de la lista.
 Los campos que no existen se ignoran: un tema escrito para una versión futura
 del formato carga igual en esta, con lo que esta entiende.
 
+## Arte
+
+Además de los colores, un tema puede dibujar cosas detrás del contenido. Todo
+se dibuja en código, en el teléfono: un tema no trae imágenes, ni archivos, ni
+pesa más por tener arte. Por eso se ve igual en cualquier pantalla y se puede
+escribir entero en un editor de texto.
+
+El bloque es opcional y va al mismo nivel que `colors`:
+
+```json
+"art": {
+  "gradient": { "from": "#150F26", "to": "#0B0714", "angle": 90 },
+  "glow": [{ "color": "#7B4DFF", "x": 0.3, "y": 0.12, "radius": 1.05, "alpha": 0.28 }],
+  "beams": { "color": "#FF5FA2", "x": 0.5, "y": 0, "count": 9, "spread": 130, "width": 3, "alpha": 0.09 },
+  "burst": { "color": "#7B4DFF", "x": 0.5, "y": 0.28, "outer": 0.42, "inner": 0.13, "spikes": 18, "alpha": 0.13 },
+  "pattern": { "kind": "flowers", "color": "#FF2D6F", "spacing": 0.16, "size": 0.011, "alpha": 0.07, "fadeDown": true },
+  "ornaments": [
+    { "kind": "flower", "color": "#FF2D6F", "center": "#FFF1F7", "outline": "#0A0A0A", "x": 0.86, "y": 0.085, "size": 0.055, "alpha": 0.9, "rotation": 12 },
+    { "kind": "flower", "color": "#FF2D6F", "outline": "#FF2D6F", "x": 0.86, "y": 0.9, "size": 0.13, "alpha": 0.35, "ring": true }
+  ],
+  "bulbs": { "color": "#FF5FA2", "side": "left", "inset": 0.05, "spacing": 0.03, "size": 0.0065, "alpha": 0.5, "glow": true },
+  "frame": { "color": "#0A0A0A", "inset": 0.026, "width": 0.0026, "alpha": 0.3 },
+  "grain": { "alpha": 0.05, "seed": 23, "density": 55 }
+}
+```
+
+| Bloque | Qué dibuja |
+|---|---|
+| `gradient` | El fondo, de `from` arriba a `to` abajo. `angle` 90 es vertical, 0 horizontal. Sin degradado se usa el color `background`. |
+| `glow` | Manchas de luz suaves. `x`/`y` de 0 a 1, `radius` como fracción del ancho. |
+| `beams` | Haces que salen de un punto, como en un concierto. `count`, `spread` (grados) y `width`. |
+| `burst` | Estrella de puntas: `outer`/`inner` son los radios, `spikes` cuántas puntas. |
+| `pattern` | Trama repetida, `flowers` o `dots`. `fadeDown` la desvanece hacia abajo para que no compita con el texto. |
+| `ornaments` | Figuras sueltas: `flower` o `disc`. Con `ring: true` solo se dibuja el contorno, que decora sin tapar nada. |
+| `bulbs` | Tira de bombillas de marquesina pegada a un borde (`left`, `right`, `top`, `bottom`). |
+| `frame` | Marco interior, a `inset` del borde. |
+| `grain` | Grano de papel. `seed` hace que salga siempre igual. |
+
+Las medidas son fracciones, no píxeles: `x`/`y` van de 0 a 1 sobre el ancho y el
+alto de la pantalla, y los tamaños son fracción del lado menor. El mismo archivo
+se ve igual en un teléfono chico y en uno grande.
+
+Tres cosas que la app garantiza aunque el tema esté mal medido: nada se dibuja
+fuera de la pantalla, ningún ornamento se corta en el borde (se corre hacia
+adentro lo justo), y la tira de bombillas calcula cuántas caben en vez de
+salirse.
+
+El arte va **detrás** del contenido, así que para que el texto se lea conviene
+bajarle el `alpha`. Los dos temas que traen arte de fábrica, `Sakura Brutal` y
+`Nocturno 7`, se pueden compartir desde la galería y sirven de base: el JSON que
+se comparte es el archivo completo, arte incluido.
+
 ## Colores
 
 Se aceptan `#RRGGBB` y `#AARRGGBB` (con transparencia), y `#RGB` abreviado.

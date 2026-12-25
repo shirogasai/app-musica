@@ -45,5 +45,76 @@
   "typography": {
     "font": "legacy",
     "scale": 1.0
+  },
+  "art": {
+    "gradient": {
+      "from": "#FFF1F7",
+      "to": "#FFD7E6",
+      "angle": 90
+    },
+    "pattern": {
+      "kind": "flowers",
+      "color": "#FF2D6F",
+      "spacing": 0.16,
+      "size": 0.011,
+      "alpha": 0.07,
+      "fadeDown": true
+    },
+    "ornaments": [
+      {
+        "kind": "flower",
+        "color": "#FF2D6F",
+        "center": "#FFF1F7",
+        "outline": "#0A0A0A",
+        "x": 0.86,
+        "y": 0.085,
+        "size": 0.055,
+        "alpha": 0.9,
+        "rotation": 12
+      },
+      {
+        "kind": "flower",
+        "color": "#FFF1F7",
+        "center": "#FF2D6F",
+        "outline": "#0A0A0A",
+        "x": 0.72,
+        "y": 0.055,
+        "size": 0.036,
+        "alpha": 0.85,
+        "rotation": -18
+      },
+      {
+        "kind": "flower",
+        "color": "#FF2D6F",
+        "outline": "#0A0A0A",
+        "x": 0.78,
+        "y": 0.135,
+        "size": 0.026,
+        "alpha": 0.7,
+        "rotation": 40
+      },
+      {
+        "kind": "flower",
+        "color": "#FF2D6F",
+        "outline": "#FF2D6F",
+        "x": 0.86,
+        "y": 0.9,
+        "size": 0.13,
+        "alpha": 0.35,
+        "ring": true,
+        "rotation": 0
+      }
+    ],
+    "frame": {
+      "color": "#0A0A0A",
+      "inset": 0.026,
+      "width": 0.0026,
+      "alpha": 0.3
+    },
+    "grain": {
+      "alpha": 0.035,
+      "seed": 11,
+      "density": 40
+    }
   }
 }
