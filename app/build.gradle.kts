@@ -300,6 +300,11 @@ dependencies {
     implementation(project(":shared"))
     implementation(project(":sharedUi"))
 
+    // Coreano a romaji con las reglas de pronunciacion (asimilacion, liaison,
+    // nasalizacion) de la romanizacion oficial. MIT, 48 KB, sin dependencias.
+    // Ver docs/LETRAS.md.
+    implementation("net.crizin:korean-romanizer:2.0.1")
+
     // ---- Compose (Material 3) ----
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
