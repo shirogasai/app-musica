@@ -76,9 +76,11 @@ object ThemeStore {
         val target = _themes.value.firstOrNull { it.spec.id == id } ?: return false
         prefs(app).edit().putString(KEY_ACTIVE, target.spec.id).apply()
         _active.value = target
-        // Un tema que trae mueble lo enciende al ponerse. Apagarlo es decision
-        // del usuario y se hace con el interruptor, no cambiando de tema.
-        if (target.spec.deck) AppSettings.setTurntableDeck(true)
+        // Un tema que trae mueble lo enciende al ponerse; uno que no lo trae no
+        // toca lo que el usuario haya elegido. La regla vive en ThemeSpec y tiene
+        // su test: deckAfterApply.
+        val mueble = target.spec.deckAfterApply(AppSettings.turntableDeck.value)
+        if (mueble != AppSettings.turntableDeck.value) AppSettings.setTurntableDeck(mueble)
         return true
     }
 

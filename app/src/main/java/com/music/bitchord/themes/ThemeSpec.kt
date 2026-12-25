@@ -51,6 +51,16 @@ data class ThemeSpec(
 ) {
     val displayName: String get() = name.ifBlank { id }
 
+    /**
+     * Si el mueble queda encendido despues de aplicar este tema.
+     *
+     * Un tema que trae mueble lo enciende: aplicarlo es una accion del usuario y
+     * el mueble es parte de lo que el tema es. Un tema que no lo trae no toca la
+     * eleccion: si el usuario lo prendio a mano, sigue prendido, y si lo apago,
+     * sigue apagado.
+     */
+    fun deckAfterApply(current: Boolean): Boolean = deck || current
+
     fun toColorScheme(): ColorScheme {
         var s = if (dark) darkColorScheme() else lightColorScheme()
         colors.forEach { (role, hex) ->
