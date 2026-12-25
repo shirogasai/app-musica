@@ -1,8 +1,5 @@
 package com.music.bitchord.ui.player
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -131,11 +128,10 @@ fun TurntableDeck(
     // tubo cortado, y se lee como una pieza suelta. Lo que se mueve es el
     // disco; el brazo aparece y desaparece con un fundido corto, que es lo
     // unico que este encuadre admite sin mentir.
-    val presenciaBrazo by animateFloatAsState(
-        targetValue = if (girando) 1f else 0f,
-        animationSpec = tween(420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
-        label = "presenciaBrazo",
-    )
+    // El brazo se dibuja siempre. El hueco que deja en la base todavia no se
+    // rellena bien: al esconderlo se ve una mancha con su forma sobre el aro.
+    // Hasta que ese relleno este resuelto, el brazo no se esconde.
+    val presenciaBrazo = 1f
 
     if (mueble == null || disco == null) {
         DeckDibujado(
