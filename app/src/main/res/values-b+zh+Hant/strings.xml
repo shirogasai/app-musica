@@ -880,6 +880,8 @@
     <string name="blur_unfocused_lyrics_subtitle">突出顯示當前歌詞行</string>
     <string name="romaji_lyrics">羅馬字</string>
     <string name="romaji_lyrics_subtitle">在日語和韓語歌詞下方顯示讀音</string>
+    <string name="turntable_deck">唱盤</string>
+    <string name="turntable_deck_subtitle">控制項上方轉動的唱盤和唱片箱</string>
 
     <string name="brand_account">品牌賬號</string>
 

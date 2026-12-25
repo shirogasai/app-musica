@@ -1204,6 +1204,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Keeps the spotlight on the current line</string>
     <string name="romaji_lyrics">โรมาจิ</string>
     <string name="romaji_lyrics_subtitle">แสดงคำอ่านใต้เนื้อเพลงภาษาญี่ปุ่นและเกาหลี</string>
+    <string name="turntable_deck">เครื่องเล่นแผ่นเสียง</string>
+    <string name="turntable_deck_subtitle">เครื่องเล่นแผ่นเสียงหมุนพร้อมกล่องแผ่นเสียง เหนือปุ่มควบคุม</string>
 
 
 

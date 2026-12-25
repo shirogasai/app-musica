@@ -908,6 +908,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Mantém o destaque na linha atual</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Mostra a leitura sob as letras em japonês e coreano</string>
+    <string name="turntable_deck">Toca-discos</string>
+    <string name="turntable_deck_subtitle">Um toca-discos a girar com a caixa de discos, acima dos controlos</string>
 
     <string name="brand_account">Conta de marca</string>
 

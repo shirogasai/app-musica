@@ -43,6 +43,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -4857,6 +4858,22 @@ fun NowPlayingScreen(
                     // loading, "not available", status and blank lines titleMedium's
                     // 24sp, taller again in Devanagari or Thai — so every track change
                     // (sung line → loading line) grew the deck and shrank the sleeve.
+                    // El tocadiscos, si lo prendio en Ajustes. Va arriba de la
+                    // linea que se canta y del scrubber, y no toca nada mas de la
+                    // pantalla: si esta apagado, este bloque no existe.
+                    val turntableOn by PlayerSettings.turntableDeck.collectAsStateWithLifecycle()
+                    if (turntableOn) {
+                        TurntableDeck(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .aspectRatio(1080f / 520f),
+                            // 33 vueltas y un tercio por minuto: una vuelta cada
+                            // 1.8 s. Cuando esta en pausa, el disco se queda quieto.
+                            spin = (position.positionMs % 1800L).toFloat() / 1800f,
+                            crateFront = 0,
+                        )
+                    }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled
                     // Animated, so opening the lyrics panel eases the controls down
                     // to make room for the source label rather than snapping them.

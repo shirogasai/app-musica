@@ -310,6 +310,8 @@ interface PlayerSettingsSource {
     val lyricsOffsetMs: StateFlow<Int>
     /** Romaji bajo las lineas en japones y coreano. */
     val lyricsRomaji: StateFlow<Boolean>
+    /** El tocadiscos arriba de los controles, en vez de solo la portada. */
+    val turntableDeck: StateFlow<Boolean>
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
     val meteredConnection: StateFlow<Boolean?>
     /** A temporary cap over both ceilings, null when none applies — the watch's, on the phone. */

@@ -1144,6 +1144,8 @@
     <string name="blur_unfocused_lyrics_subtitle">현재 가사 줄을 돋보이게 합니다</string>
     <string name="romaji_lyrics">로마자</string>
     <string name="romaji_lyrics_subtitle">일본어와 한국어 가사의 아래에 읽는 법을 표시합니다</string>
+    <string name="turntable_deck">턴테이블</string>
+    <string name="turntable_deck_subtitle">컨트롤 위에서 돌아가는 턴테이블과 레코드 상자</string>
 
 
     <string name="lyrics_debug_logs">가사 디버그 로그</string>

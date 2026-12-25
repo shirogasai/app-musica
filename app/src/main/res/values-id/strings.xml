@@ -882,6 +882,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Menjaga fokus pada baris saat ini</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Menampilkan cara baca di bawah lirik Jepang dan Korea</string>
+    <string name="turntable_deck">Pemutar piringan</string>
+    <string name="turntable_deck_subtitle">Pemutar piringan hitam berputar dengan peti piringan, di atas kontrol</string>
 
     <string name="brand_account">Akun merek</string>
 

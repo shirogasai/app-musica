@@ -882,6 +882,8 @@
     <string name="blur_unfocused_lyrics_subtitle">突出显示当前歌词行</string>
     <string name="romaji_lyrics">罗马字</string>
     <string name="romaji_lyrics_subtitle">在日语和韩语歌词下方显示读音</string>
+    <string name="turntable_deck">唱盘</string>
+    <string name="turntable_deck_subtitle">控件上方转动的唱盘和唱片箱</string>
 
     <string name="brand_account">品牌账号</string>
 

@@ -131,11 +131,11 @@ object Turntable {
         state: State,
         out: MutableList<Figure>,
     ) {
-        val sleeveW = width * 0.068f
+        val sleeveW = width * 0.064f
         val sleeveH = sleeveW * 1.34f
-        val baseY = height * 0.875f
-        val baseX = width * 0.635f
-        val step = sleeveW * 0.86f
+        val baseY = height * 0.865f
+        val baseX = width * 0.620f
+        val step = sleeveW * 0.82f
         val front = state.crateFront.coerceIn(0, CRATE_SIZE - 1)
         val borde = maxOf(1f, radius * 0.011f)
         for (i in CRATE_SIZE - 1 downTo 0) {
@@ -162,7 +162,7 @@ object Turntable {
         out += Figure.Bar(
             x0 = baseX - sleeveW * 0.16f,
             y0 = baseY + sleeveH * 0.03f,
-            x1 = baseX + (CRATE_SIZE - 1) * step + sleeveW * 1.14f,
+            x1 = baseX + (CRATE_SIZE - 1) * step + sleeveW * 1.06f,
             y1 = baseY + sleeveH * 0.03f,
             width = maxOf(1.2f, radius * 0.020f),
             color = 0x2EFFFFFF,

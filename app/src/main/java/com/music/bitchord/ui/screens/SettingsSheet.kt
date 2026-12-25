@@ -293,6 +293,7 @@ fun SettingsScreen(
     val playerTheme by AppSettings.playerTheme.collectAsStateWithLifecycle()
     val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
     val lyricsRomaji by AppSettings.lyricsRomaji.collectAsStateWithLifecycle()
+    val turntableDeck by AppSettings.turntableDeck.collectAsStateWithLifecycle()
     val hideLyricsPreview by AppSettings.hideLyricsPreview.collectAsStateWithLifecycle()
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
@@ -1653,6 +1654,21 @@ fun SettingsScreen(
                             )
                         },
                         onClick = { AppSettings.setLyricsBlur(!lyricsBlur) },
+                    )
+                }
+                val turntableTitle = stringResource(R.string.turntable_deck)
+                row(turntableTitle, "turntable", "tocadiscos", "vinyl", "record", "player") {
+                    SettingsRow(
+                        icon = SfIcons.Language,
+                        title = turntableTitle,
+                        subtitle = stringResource(R.string.turntable_deck_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = turntableDeck,
+                                onCheckedChange = AppSettings::setTurntableDeck,
+                            )
+                        },
+                        onClick = { AppSettings.setTurntableDeck(!turntableDeck) },
                     )
                 }
                 val romajiTitle = stringResource(R.string.romaji_lyrics)

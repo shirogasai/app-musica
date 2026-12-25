@@ -904,6 +904,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Garde l\'attention sur la ligne actuelle</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Affiche la lecture sous les paroles en japonais et en coréen</string>
+    <string name="turntable_deck">Platine</string>
+    <string name="turntable_deck_subtitle">Une platine qui tourne avec sa caisse de disques, au-dessus des commandes</string>
 
     <string name="brand_account">Compte de marque</string>
 

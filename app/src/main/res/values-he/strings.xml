@@ -912,6 +912,8 @@
     <string name="blur_unfocused_lyrics_subtitle">שומר על המיקוד בשורה הנוכחית</string>
     <string name="romaji_lyrics">רומאג׳י</string>
     <string name="romaji_lyrics_subtitle">מציג את הקריאה מתחת למילות השיר ביפנית ובקוריאנית</string>
+    <string name="turntable_deck">פטיפון</string>
+    <string name="turntable_deck_subtitle">פטיפון מסתובב עם ארגז התקליטים, מעל הפקדים</string>
 
     <string name="brand_account">חשבון מותג</string>
 

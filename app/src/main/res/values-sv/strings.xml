@@ -1122,6 +1122,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Håller strålkastaren på den aktuella raden</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Visar uttalet under japanska och koreanska texter</string>
+    <string name="turntable_deck">Skivspelare</string>
+    <string name="turntable_deck_subtitle">En snurrande skivspelare med skivlådan, ovanför reglagen</string>
 
 
     <string name="lyrics_debug_logs">Textfelsökningsloggar</string>

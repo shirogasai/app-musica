@@ -578,6 +578,14 @@ object AppSettings {
     val lyricsRomaji = MutableStateFlow(true)
 
     /**
+     * El tocadiscos en la pantalla del reproductor.
+     *
+     * Apagado por defecto a proposito: la pantalla que el usa hoy no cambia
+     * hasta que lo prenda el mismo y lo mire.
+     */
+    val turntableDeck = MutableStateFlow(false)
+
+    /**
      * Whether the welcome pages (party name, then YouTube sign-in) have been
      * through. Absent rather than true for anyone updating from a build that
      * had no onboarding, so they get it once too — they have no party name yet.
@@ -1337,6 +1345,7 @@ object AppSettings {
         lockScreenKeepAwake.value = prefs.getBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, false)
         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
         lyricsRomaji.value = prefs.getBoolean(KEY_LYRICS_ROMAJI, true)
+        turntableDeck.value = prefs.getBoolean(KEY_TURNTABLE_DECK, false)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
@@ -2067,6 +2076,11 @@ object AppSettings {
     fun setTranslationLanguage(value: String) {
         translationLanguage.value = value
         prefs.edit().putString(KEY_TRANSLATION_LANGUAGE, value).apply()
+    }
+
+    fun setTurntableDeck(value: Boolean) {
+        turntableDeck.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_DECK, value).apply()
     }
 
     fun setLyricsRomaji(value: Boolean) {
@@ -2913,6 +2927,7 @@ object AppSettings {
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_LYRICS_ROMAJI = "lyrics_romaji"
+    private const val KEY_TURNTABLE_DECK = "turntable_deck"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"

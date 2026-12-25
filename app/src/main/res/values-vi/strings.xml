@@ -819,6 +819,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Tập trung vào câu hát hiện tại</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Hiện cách đọc dưới lời bài hát tiếng Nhật và tiếng Hàn</string>
+    <string name="turntable_deck">Máy hát</string>
+    <string name="turntable_deck_subtitle">Mâm đĩa quay cùng thùng đĩa, phía trên các nút điều khiển</string>
     <string name="lyrics_debug_logs">Nhật ký gỡ lỗi lời bài hát</string>
     <string name="lyrics_debug_logs_subtitle">Hiển thị truy vấn API và hoạt động lấy dữ liệu trên bảng lời bài hát</string>
     <string name="shelf_trending_community_playlists">Danh sách phát cộng đồng thịnh hành</string>

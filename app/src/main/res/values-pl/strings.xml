@@ -941,6 +941,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Utrzymuje skupienie na bieżącej linii</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Pokazuje czytanie pod tekstami japońskimi i koreańskimi</string>
+    <string name="turntable_deck">Gramofon</string>
+    <string name="turntable_deck_subtitle">Obracający się gramofon ze skrzynką płyt, nad przyciskami</string>
 
     <string name="brand_account">Konto marki</string>
 

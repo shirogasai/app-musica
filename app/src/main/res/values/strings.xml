@@ -1244,6 +1244,8 @@
     <string name="blur_unfocused_lyrics_subtitle">Keeps the spotlight on the current line</string>
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Show the reading under Japanese and Korean lyrics</string>
+    <string name="turntable_deck">Turntable</string>
+    <string name="turntable_deck_subtitle">A spinning turntable with the crate of records, above the controls</string>
 
 
     <string name="lyrics_debug_logs">Lyrics debug logs</string>

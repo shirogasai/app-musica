@@ -903,6 +903,8 @@
     <string name="blur_unfocused_lyrics_subtitle">वर्तमान पंक्ति पर ध्यान केंद्रित रखता है</string>
     <string name="romaji_lyrics">रोमाजी</string>
     <string name="romaji_lyrics_subtitle">जापानी और कोरियाई बोल के नीचे पढ़ने का तरीका दिखाएँ</string>
+    <string name="turntable_deck">टर्नटेबल</string>
+    <string name="turntable_deck_subtitle">कंट्रोल के ऊपर घूमता टर्नटेबल और रिकॉर्ड का डिब्बा</string>
 
     <string name="brand_account">ब्रांड खाता</string>
 
