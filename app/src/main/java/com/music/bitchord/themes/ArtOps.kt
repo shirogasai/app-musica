@@ -54,6 +54,11 @@ sealed interface ArtOp {
         val rotationDeg: Float,
         val color: Int,
         val strokeWidth: Float = 0f,
+        /**
+         * La figura es parte de una trama que se repite y puede sangrar por el
+         * borde. Un ornamento suelto no: ese entra completo o no se pinta.
+         */
+        val decoration: Boolean = false,
     ) : ArtOp
 
     /** Marco: rectangulo de contorno. */
@@ -193,7 +198,19 @@ fun buildArtOps(art: ThemeArt, width: Float, height: Float): List<ArtOp> {
                     val fade = if (pattern.fadeDown) (1f - y / h).coerceIn(0f, 1f) else 1f
                     val c = withAlpha(color, pattern.alpha * fade)
                     if (flowers) {
-                        addFlower(ops, x, y, radius, c, centerColor = null, outlineColor = null, petals = 5, rotation = 0f, ring = false)
+                        addFlower(
+                            ops = ops,
+                            cx = x,
+                            cy = y,
+                            radius = radius,
+                            petalColor = c,
+                            centerColor = null,
+                            outlineColor = null,
+                            petals = 5,
+                            rotation = 0f,
+                            ring = false,
+                            decoration = true,
+                        )
                     } else {
                         ops += ArtOp.Circle(cx = x, cy = y, radius = radius, color = c)
                     }
@@ -207,14 +224,18 @@ fun buildArtOps(art: ThemeArt, width: Float, height: Float): List<ArtOp> {
 
     art.ornaments.forEach { ornament ->
         val color = parseHexColorArgb(ornament.color) ?: return@forEach
-        // El ornamento entra completo o no se pinta: nunca se corta en el borde.
         val radius = (ornament.size * unit).coerceIn(1f, unit / 2f)
-        val cx = (ornament.x * w).coerceIn(radius, (w - radius).coerceAtLeast(radius))
-        val cy = (ornament.y * h).coerceIn(radius, (h - radius).coerceAtLeast(radius))
+        // El ornamento entra completo o no se pinta: nunca se corta en el borde.
+        // Los petalos de una flor sobresalen del radio nominal, asi que el
+        // margen que se respeta es el de la flor entera, no el del circulo.
+        val kind = ornament.kind.trim().lowercase()
+        val extent = if (kind == "disc") radius else flowerExtent(radius)
+        val cx = (ornament.x * w).coerceIn(extent, (w - extent).coerceAtLeast(extent))
+        val cy = (ornament.y * h).coerceIn(extent, (h - extent).coerceAtLeast(extent))
         val alpha = ornament.alpha.coerceIn(0f, 1f)
         val center = parseHexColorArgb(ornament.center)
         val outline = parseHexColorArgb(ornament.outline)
-        when (ornament.kind.trim().lowercase()) {
+        when (kind) {
             "disc" -> {
                 if (!ornament.ring) {
                     ops += ArtOp.Circle(cx = cx, cy = cy, radius = radius, color = withAlpha(color, alpha))
@@ -317,6 +338,12 @@ fun buildArtOps(art: ThemeArt, width: Float, height: Float): List<ArtOp> {
     return ops
 }
 
+/** Radio que ocupa una flor entera: los petalos llegan mas lejos que [radius]. */
+private fun flowerExtent(radius: Float): Float {
+    val petalRadius = radius * 0.42f
+    return radius + petalRadius * 0.4f
+}
+
 /** Una flor: petalos redondos alrededor de un centro, o solo el contorno. */
 private fun addFlower(
     ops: MutableList<ArtOp>,
@@ -329,6 +356,7 @@ private fun addFlower(
     petals: Int,
     rotation: Float,
     ring: Boolean,
+    decoration: Boolean = false,
 ) {
     val petalRadius = radius * 0.42f
     val distance = radius - petalRadius * 0.6f
@@ -344,6 +372,7 @@ private fun addFlower(
             rotationDeg = step,
             color = if (ring) (outlineColor ?: petalColor) else petalColor,
             strokeWidth = if (ring) strokeWidth else 0f,
+            decoration = decoration,
         )
     }
     centerColor?.let {

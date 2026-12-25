@@ -93,6 +93,15 @@ class ThemeArtRenderTest {
             val ops = buildArtOps(spec.art, width, height)
             assertTrue("el tema $id deberia producir figuras (fueron ${ops.size})", ops.size > 100)
             val background = spec.colors["background"]?.let(::parseHexColorArgb) ?: 0xFF000000.toInt()
+            // Ningun petalo puede salirse de la pantalla: el ornamento entra
+            // completo o no se pinta. Esta comprobacion es la que caza el bug
+            // que se vio en Sakura (la flor de contorno cortada en el borde).
+            val fuera = ops.filterIsInstance<ArtOp.Oval>().filter { !it.decoration }.filter { oval ->
+                val alcance = maxOf(oval.rx, oval.ry) + oval.strokeWidth
+                oval.cx - alcance < -0.5f || oval.cx + alcance > width + 0.5f ||
+                    oval.cy - alcance < -0.5f || oval.cy + alcance > height + 0.5f
+            }
+            assertTrue("el tema $id tiene ${fuera.size} petalos fuera de la pantalla", fuera.isEmpty())
             val out = File(outDir, "$id.json")
             out.writeText(toJson(ops, width, height, background))
             assertTrue("el archivo de $id deberia existir", out.exists())

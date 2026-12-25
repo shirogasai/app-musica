@@ -66,10 +66,13 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Tests
-        run: ./gradlew testDevDebugUnitTest --build-cache
+        run: ./gradlew testDevDebugUnitTest
+
+      - name: Disk space
+        run: df -h /
 
       - name: Build the dev APK
-        run: ./gradlew assembleDevDebug
+        run: ./gradlew assembleDevDebug --stacktrace
 
       - name: Upload the dev APK
         uses: actions/upload-artifact@v4
