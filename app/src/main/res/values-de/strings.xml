@@ -901,6 +901,8 @@
     <string name="blur_unfocused_lyrics">Nicht aktive Songtexte weichzeichnen</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Hält den Fokus auf der aktuellen Zeile</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Zeigt die Lesung unter japanischen und koreanischen Texten</string>
 
     <string name="brand_account">Markenkonto</string>
 

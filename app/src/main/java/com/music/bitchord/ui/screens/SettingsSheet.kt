@@ -292,6 +292,7 @@ fun SettingsScreen(
     val showTotalDuration by AppSettings.showTotalDuration.collectAsStateWithLifecycle()
     val playerTheme by AppSettings.playerTheme.collectAsStateWithLifecycle()
     val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
+    val lyricsRomaji by AppSettings.lyricsRomaji.collectAsStateWithLifecycle()
     val hideLyricsPreview by AppSettings.hideLyricsPreview.collectAsStateWithLifecycle()
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
@@ -1652,6 +1653,21 @@ fun SettingsScreen(
                             )
                         },
                         onClick = { AppSettings.setLyricsBlur(!lyricsBlur) },
+                    )
+                }
+                val romajiTitle = stringResource(R.string.romaji_lyrics)
+                row(romajiTitle, "lyrics", "romaji", "japanese", "korean", "reading") {
+                    SettingsRow(
+                        icon = SfIcons.Language,
+                        title = romajiTitle,
+                        subtitle = stringResource(R.string.romaji_lyrics_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = lyricsRomaji,
+                                onCheckedChange = AppSettings::setLyricsRomaji,
+                            )
+                        },
+                        onClick = { AppSettings.setLyricsRomaji(!lyricsRomaji) },
                     )
                 }
                 val lyricsSourcesTitle = stringResource(R.string.lyrics_sources)

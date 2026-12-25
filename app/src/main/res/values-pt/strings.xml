@@ -906,6 +906,8 @@
     <string name="blur_unfocused_lyrics">Desfocar letras sem foco</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Mantém o destaque na linha atual</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Mostra a leitura sob as letras em japonês e coreano</string>
 
     <string name="brand_account">Conta de marca</string>
 

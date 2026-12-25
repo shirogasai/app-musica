@@ -903,6 +903,8 @@
     <string name="blur_unfocused_lyrics">フォーカスされていない歌詞をぼかす</string>
 
     <string name="blur_unfocused_lyrics_subtitle">現在の行をハイライトします</string>
+    <string name="romaji_lyrics">ローマ字</string>
+    <string name="romaji_lyrics_subtitle">日本語と韓国語の歌詞の下に読みを表示します</string>
 
 
     <string name="lyrics_debug_logs">歌詞デバッグログ</string>

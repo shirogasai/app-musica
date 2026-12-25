@@ -1163,6 +1163,8 @@
     <string name="loudness_lufs">%1$s LUFS</string>
     <string name="blur_unfocused_lyrics">تار کردن خطوط غیرفعال متن آهنگ</string>
     <string name="blur_unfocused_lyrics_subtitle">تمرکز را روی خط فعلی نگه می‌دارد</string>
+    <string name="romaji_lyrics">روماجی</string>
+    <string name="romaji_lyrics_subtitle">خواندن را زیر متن ژاپنی و کره‌ای نشان می‌دهد</string>
     <string name="lyrics_debug_logs">گزارش‌های اشکال‌زدایی متن آهنگ</string>
     <string name="lyrics_debug_logs_subtitle">نمایش درخواست‌های زندهٔ API و فعالیت دریافت‌کننده در پنل متن آهنگ</string>
     <string name="shelf_trending_community_playlists">لیست‌های پخش پرطرفدار کاربران</string>

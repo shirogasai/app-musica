@@ -569,6 +569,15 @@ object AppSettings {
     val reduceAnimation = MutableStateFlow(false)
 
     /**
+     * Romaji under the lines of a Japanese or Korean lyric.
+     *
+     * On by default: whoever is listening to a song in a script they cannot
+     * read is exactly the person who wants it, and a setting nobody finds is
+     * the same as not having the feature. Off leaves the line as it came.
+     */
+    val lyricsRomaji = MutableStateFlow(true)
+
+    /**
      * Whether the welcome pages (party name, then YouTube sign-in) have been
      * through. Absent rather than true for anyone updating from a build that
      * had no onboarding, so they get it once too — they have no party name yet.
@@ -1327,6 +1336,7 @@ object AppSettings {
         lockScreenQuickActions.value = prefs.getBoolean(KEY_LOCK_SCREEN_QUICK_ACTIONS, true)
         lockScreenKeepAwake.value = prefs.getBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, false)
         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
+        lyricsRomaji.value = prefs.getBoolean(KEY_LYRICS_ROMAJI, true)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
@@ -2057,6 +2067,11 @@ object AppSettings {
     fun setTranslationLanguage(value: String) {
         translationLanguage.value = value
         prefs.edit().putString(KEY_TRANSLATION_LANGUAGE, value).apply()
+    }
+
+    fun setLyricsRomaji(value: Boolean) {
+        lyricsRomaji.value = value
+        prefs.edit().putBoolean(KEY_LYRICS_ROMAJI, value).apply()
     }
 
     fun setSyncedLyrics(value: Boolean) {
@@ -2897,6 +2912,7 @@ object AppSettings {
     private const val KEY_LOCK_SCREEN_KEEP_AWAKE = "lock_screen_keep_awake"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
+    private const val KEY_LYRICS_ROMAJI = "lyrics_romaji"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"

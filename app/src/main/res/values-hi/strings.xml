@@ -901,6 +901,8 @@
     <string name="blur_unfocused_lyrics">अकेंद्रित बोल धुंधले करें</string>
 
     <string name="blur_unfocused_lyrics_subtitle">वर्तमान पंक्ति पर ध्यान केंद्रित रखता है</string>
+    <string name="romaji_lyrics">रोमाजी</string>
+    <string name="romaji_lyrics_subtitle">जापानी और कोरियाई बोल के नीचे पढ़ने का तरीका दिखाएँ</string>
 
     <string name="brand_account">ब्रांड खाता</string>
 

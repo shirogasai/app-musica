@@ -138,6 +138,7 @@ import com.music.bitchord.data.lyrics.GrowingWord
 import com.music.bitchord.data.lyrics.LyricAlignment
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.Transliteration
 import com.music.bitchord.data.lyrics.translationLanguageName
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.Haptics
@@ -213,7 +214,11 @@ private fun voiceStyle(
  * to read at a glance.
  */
 private const val UNSUNG_ALPHA = 0.45f
+// El romaji va en chico y a media luz: se lee si lo buscas, no roba la linea.
+private const val ROMAJI_SCALE = 0.62f
+private const val ROMAJI_ALPHA = 0.66f
 private const val UNSUNG_ALPHA_STRIP = 0.55f
+private val ROMAJI_GAP = 2.dp
 
 /**
  * The bloom behind the line being sung, at its very strongest.
@@ -2618,6 +2623,19 @@ private fun PanelVoice(
         val vazirmatn = Font(Res.font.vazirmatn_regular)
         remember(style, vazirmatn) { style.copy(fontFamily = FontFamily(vazirmatn)) }
     } else style
+    val romajiOn by PlayerSettings.lyricsRomaji.collectAsStateWithLifecycle()
+    // Solo aparece cuando hay algo que transliterar: una linea en latin, o
+    // una que ya viene en romaji, no lleva nada debajo.
+    // Se calcula siempre (un remember condicional no es estable) y se
+    // muestra solo si el ajuste esta prendido.
+    val romajiText = remember(line.text) { Transliteration.toRomaji(line.text) }
+    val romaji = if (romajiOn) romajiText else null
+    val lineAlign = when (style.textAlign) {
+        TextAlign.End, TextAlign.Right -> Alignment.End
+        TextAlign.Center -> Alignment.CenterHorizontally
+        else -> Alignment.Start
+    }
+    Column(modifier = modifier, horizontalAlignment = lineAlign) {
     if (line.isWordSynced && !browsing) {
         // Every word-synced line goes through the sweep, not just the playing
         // one — a line that has already been sung is fully revealed and one
@@ -2637,7 +2655,7 @@ private fun PanelVoice(
             clock = clock,
             style = lyricStyle,
             dimAlpha = tail,
-            modifier = modifier,
+            modifier = Modifier,
             glowAlpha = glowAlpha,
             glowRoom = room,
             feather = isActive,
@@ -2661,7 +2679,7 @@ private fun PanelVoice(
             clock = clock,
             style = lyricStyle,
             dimAlpha = tail,
-            modifier = modifier,
+            modifier = Modifier,
             glowAlpha = glowAlpha,
             glowRoom = room,
             feather = isActive,
@@ -2691,8 +2709,22 @@ private fun PanelVoice(
             style = lyricStyle,
             color = Color.White.copy(alpha = lit),
             onTextLayout = { layout = it },
-            modifier = modifier.lyricParticles(layout, translationProgress, room).padding(room),
+            modifier = Modifier.lyricParticles(layout, translationProgress, room).padding(room),
         )
+    }
+        if (romaji != null && romaji != line.text) {
+            // Debajo de la linea original y en chico: el romaji acompana,
+            // no compite con la linea que se esta cantando.
+            Text(
+                text = romaji,
+                style = style.copy(
+                    fontSize = if (style.fontSize.isSp) style.fontSize * ROMAJI_SCALE else style.fontSize,
+                ),
+                color = Color.White.copy(alpha = if (isActive) ROMAJI_ALPHA else ROMAJI_ALPHA * 0.75f),
+                textAlign = style.textAlign,
+                modifier = Modifier.padding(top = ROMAJI_GAP),
+            )
+        }
     }
 }
 

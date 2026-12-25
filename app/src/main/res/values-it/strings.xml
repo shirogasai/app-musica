@@ -932,6 +932,8 @@
     <string name="blur_unfocused_lyrics">Sfoca testi non a fuoco</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Mantiene l\'attenzione sulla riga corrente</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Mostra la lettura sotto i testi in giapponese e coreano</string>
 
     <string name="card_plays_format">%1$s riproduzioni</string>
 

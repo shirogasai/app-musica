@@ -918,6 +918,8 @@
     <string name="blur_unfocused_lyrics">Odaklanmamış şarkı sözlerini bulanıklaştır</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Geçerli satırı vurgular</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Japonca ve Korece sözlerin altında okunuşu gösterir</string>
 
     <string name="card_plays_format">%1$s oynatma</string>
 

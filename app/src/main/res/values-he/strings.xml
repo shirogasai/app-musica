@@ -910,6 +910,8 @@
     <string name="blur_unfocused_lyrics">טשטש מילים שאינן בפוקוס</string>
 
     <string name="blur_unfocused_lyrics_subtitle">שומר על המיקוד בשורה הנוכחית</string>
+    <string name="romaji_lyrics">רומאג׳י</string>
+    <string name="romaji_lyrics_subtitle">מציג את הקריאה מתחת למילות השיר ביפנית ובקוריאנית</string>
 
     <string name="brand_account">חשבון מותג</string>
 

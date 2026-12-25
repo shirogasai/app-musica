@@ -1202,6 +1202,8 @@
 
 
     <string name="blur_unfocused_lyrics_subtitle">Keeps the spotlight on the current line</string>
+    <string name="romaji_lyrics">โรมาจิ</string>
+    <string name="romaji_lyrics_subtitle">แสดงคำอ่านใต้เนื้อเพลงภาษาญี่ปุ่นและเกาหลี</string>
 
 
 

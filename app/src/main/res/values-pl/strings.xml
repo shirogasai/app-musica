@@ -939,6 +939,8 @@
     <string name="blur_unfocused_lyrics">Rozmywaj nieaktywne wersy</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Utrzymuje skupienie na bieżącej linii</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Pokazuje czytanie pod tekstami japońskimi i koreańskimi</string>
 
     <string name="brand_account">Konto marki</string>
 

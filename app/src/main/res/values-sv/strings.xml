@@ -1120,6 +1120,8 @@
     <string name="blur_unfocused_lyrics">Sudda ofokuserad text</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Håller strålkastaren på den aktuella raden</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Visar uttalet under japanska och koreanska texter</string>
 
 
     <string name="lyrics_debug_logs">Textfelsökningsloggar</string>

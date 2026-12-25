@@ -902,6 +902,8 @@
     <string name="blur_unfocused_lyrics">Flouter les paroles non actives</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Garde l\'attention sur la ligne actuelle</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Affiche la lecture sous les paroles en japonais et en coréen</string>
 
     <string name="brand_account">Compte de marque</string>
 

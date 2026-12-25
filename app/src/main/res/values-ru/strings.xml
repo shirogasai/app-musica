@@ -929,6 +929,8 @@
     <string name="blur_unfocused_lyrics">Размывать неактивные строки</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Акцентирует внимание на текущей строке</string>
+    <string name="romaji_lyrics">Ромадзи</string>
+    <string name="romaji_lyrics_subtitle">Показывает чтение под японскими и корейскими текстами</string>
 
     <string name="brand_account">Брендовый аккаунт</string>
 

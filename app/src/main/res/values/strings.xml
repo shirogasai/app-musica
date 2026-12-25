@@ -1242,6 +1242,8 @@
     <string name="blur_unfocused_lyrics">Blur unfocused lyrics</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Keeps the spotlight on the current line</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Show the reading under Japanese and Korean lyrics</string>
 
 
     <string name="lyrics_debug_logs">Lyrics debug logs</string>

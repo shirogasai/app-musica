@@ -906,6 +906,8 @@
     <string name="blur_unfocused_lyrics">Desenfocar letras no activas</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Mantiene el foco en la línea actual</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Muestra la lectura bajo las letras en japonés y coreano</string>
 
     <string name="card_plays_format">%1$s reproducciones</string>
 

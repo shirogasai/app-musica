@@ -880,6 +880,8 @@
     <string name="blur_unfocused_lyrics">Buramkan lirik yang tidak aktif</string>
 
     <string name="blur_unfocused_lyrics_subtitle">Menjaga fokus pada baris saat ini</string>
+    <string name="romaji_lyrics">Romaji</string>
+    <string name="romaji_lyrics_subtitle">Menampilkan cara baca di bawah lirik Jepang dan Korea</string>
 
     <string name="brand_account">Akun merek</string>
 
