@@ -86,7 +86,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.music.bitchord"
+        applicationId = "com.shirogasai.player"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
@@ -144,7 +144,7 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.dev.bitchord"
+            applicationId = "com.shirogasai.player.dev"
             resValue("string", "app_name", "BitChord Dev")
         }
         create("prod") {
@@ -479,10 +479,8 @@ dependencies {
     // GPL-3.0/Apache-2.0 dual-licensed. Its own BouncyCastle (jdk15to18) is the
     // same classes as the jdk18on one SMBJ already brings, so it is excluded;
     // bcpkix supplies the certificate the ADB client identifies itself with.
-    implementation("com.github.MuntashirAkon:libadb-android:3.1.1") {
-        exclude(group = "org.bouncycastle")
-    }
-    implementation("org.conscrypt:conscrypt-android:2.5.3")
+    // libadb-android y conscrypt se quitaron: la app ya no habla ADB (ver README,
+    // "Decisiones"). Con ellos se fue el "instalar en el reloj desde el telefono".
     implementation("org.bouncycastle:bcpkix-jdk18on:1.85")
 
     testImplementation("junit:junit:4.13.2")

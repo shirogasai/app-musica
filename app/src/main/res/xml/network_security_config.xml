@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HTTPS para todo lo que va a internet; HTTP sin cifrar solo para la propia casa.
+
+  Antes la app aceptaba HTTP en cualquier direccion. Un reproductor no necesita
+  hablar sin cifrar con internet, y aceptarlo es de las cosas que un revisor
+  mira. Lo que si necesita es hablar con un servidor de musica en la red local
+  (WebDAV, SMB, un addon propio), y eso sigue permitido: localhost, 127.0.0.1,
+  el emulador y los nombres .local de la red de casa.
+
+  Si algun dia hace falta un servidor remoto por HTTP, se agrega aqui su dominio
+  y se explica por que, no se abre la app entera.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- Nombres de la red local (nas.local, servidor.local...). -->
+        <domain includeSubdomains="true">local</domain>
+    </domain-config>
+</network-security-config>

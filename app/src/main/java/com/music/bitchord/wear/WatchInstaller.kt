@@ -13,7 +13,6 @@ import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 import androidx.wear.remote.interactions.RemoteActivityHelper
-import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -273,148 +272,12 @@ object WatchInstaller {
     }
 
     /** Pairs with the code the watch is showing, connects, and installs the bundled APK. */
-    fun pairAndInstall(context: Context, nodeId: String, code: String) {
-        val app = context.applicationContext
-        val host = pairingHost ?: return
-        val port = pairingPort
-        _pairing.value = WatchPairingState.Pairing
-        scope.launch {
-            val manager = runCatching { Adb(app) }.getOrElse {
-                _pairing.value = WatchPairingState.Failed(it.message ?: "adb")
-                return@launch
-            }
-            try {
-                if (!manager.pair(host, port, code.trim())) error("pairing refused")
-                // The connect service may only now be advertised for this pairing.
-                val connectPort = withTimeoutOrNull(15_000) {
-                    while (connectPorts[host] == null) delay(250)
-                    connectPorts[host]
-                } ?: error("watch not found after pairing")
-                if (!manager.connect(host, connectPort)) error("connection refused")
-                _pairing.value = WatchPairingState.Installing
-                val apk = bundledApk(app)
-                val output = manager.openStream("exec:cmd package install -r -S ${apk.length()}").use { stream ->
-                    // Written and flushed but not closed: closing an
-                    // AdbOutputStream closes the whole stream, and the
-                    // installer's answer would never be read. `-S` already
-                    // tells it where the APK ends.
-                    val out = stream.openOutputStream()
-                    apk.inputStream().use { it.copyTo(out, 64 * 1024) }
-                    out.flush()
-                    val reply = withTimeoutOrNull(120_000) {
-                        runInterruptible { readInstallerReply(stream.openInputStream()) }
-                    }
-                    reply ?: error("the watch didn’t answer")
-                }
-                Log.i(TAG, "watch install: ${output.trim()}")
-                if (!output.contains("Success")) error(output.trim().ifEmpty { "install failed" })
-                // Opened once, over the same connection: a just-installed app
-                // is "stopped" until it first runs, and Play services will not
-                // wake it to answer the phone until then. It is also the
-                // clearest way to tell the wearer it worked.
-                runCatching {
-                    manager.openStream("exec:am start -n ${app.packageName}/com.music.bitchord.wear.WearActivity").use { stream ->
-                        withTimeoutOrNull(10_000) { runInterruptible { stream.openInputStream().read(ByteArray(256)) } }
-                    }
-                }
-                installedAt[nodeId] = System.currentTimeMillis()
-                // It is this phone's own build that was just installed.
-                _watches.update { list ->
-                    list?.map { if (it.nodeId == nodeId) it.copy(status = WatchAppStatus.UP_TO_DATE) else it }
-                }
-                _pairing.value = WatchPairingState.Installed
-                stopPairing()
-                delay(5_000)
-                refresh(app)
-            } catch (e: Exception) {
-                Log.w(TAG, "watch install failed", e)
-                _pairing.value = WatchPairingState.Failed(e.message ?: e.javaClass.simpleName)
-            } finally {
-                runCatching { manager.disconnect() }
-                runCatching { manager.close() }
-            }
-        }
-    }
-
-    /** Reads `cmd package install`'s answer up to its verdict, not to an end of stream that may never come. */
-    private fun readInstallerReply(input: java.io.InputStream): String {
-        val text = StringBuilder()
-        val buffer = ByteArray(1024)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            text.append(String(buffer, 0, read, Charsets.UTF_8))
-            // The verdict arrives as one line; either word ends the wait.
-            if ("Success" in text || "Failure" in text) break
-        }
-        return text.toString()
-    }
-
-    private fun discover(manager: NsdManager, type: String, onFound: (String, Int) -> Unit) {
-        val listener = object : NsdManager.DiscoveryListener {
-            override fun onServiceFound(info: NsdServiceInfo) {
-                @Suppress("DEPRECATION")
-                manager.resolveService(
-                    info,
-                    object : NsdManager.ResolveListener {
-                        override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) = Unit
-                        override fun onServiceResolved(info: NsdServiceInfo) {
-                            @Suppress("DEPRECATION")
-                            val host = info.host?.hostAddress ?: return
-                            onFound(host, info.port)
-                        }
-                    },
-                )
-            }
-
-            override fun onServiceLost(info: NsdServiceInfo) = Unit
-            override fun onDiscoveryStarted(serviceType: String) = Unit
-            override fun onDiscoveryStopped(serviceType: String) = Unit
-            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
-            override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
-        }
-        listeners += listener
-        runCatching { manager.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, listener) }
-    }
-
     /**
-     * The ADB client identity: an RSA key and a self-signed certificate, made
-     * once and kept out of backups, so a watch that was paired stays paired.
+     * Instalar por ADB inalambrico ya no existe en este fork: la libreria ADB se
+     * quito a proposito (ver README, "Decisiones"). El camino normal, el de la
+     * capa de datos de Wear OS, sigue igual y es el que usa la pantalla.
      */
-    private class Adb(app: Context) : AbsAdbConnectionManager() {
-        private val key: PrivateKey
-        private val cert: Certificate
-
-        init {
-            setApi(Build.VERSION.SDK_INT)
-            setTimeout(30, TimeUnit.SECONDS)
-            val dir = File(app.noBackupFilesDir, "adb").apply { mkdirs() }
-            val keyFile = File(dir, "adbkey.pk8")
-            val certFile = File(dir, "adbkey.crt")
-            if (keyFile.exists() && certFile.exists()) {
-                key = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
-                cert = certFile.inputStream().use { CertificateFactory.getInstance("X.509").generateCertificate(it) }
-            } else {
-                val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
-                val name = X500Name("CN=BitChord")
-                val now = System.currentTimeMillis()
-                val holder = JcaX509v3CertificateBuilder(
-                    name,
-                    BigInteger.valueOf(now),
-                    Date(now - 86_400_000L),
-                    Date(now + 30L * 365 * 86_400_000L),
-                    name,
-                    pair.public,
-                ).build(JcaContentSignerBuilder("SHA256withRSA").build(pair.private))
-                key = pair.private
-                cert = JcaX509CertificateConverter().getCertificate(holder)
-                keyFile.writeBytes(key.encoded)
-                certFile.writeBytes(cert.encoded)
-            }
-        }
-
-        override fun getPrivateKey(): PrivateKey = key
-        override fun getCertificate(): Certificate = cert
-        override fun getDeviceName(): String = "BitChord"
+    fun pairAndInstall(context: Context, nodeId: String, code: String) {
+        _pairing.value = WatchPairingState.Failed("unsupported")
     }
 }

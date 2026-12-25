@@ -24,6 +24,20 @@ Se anotan aquí para que nadie las deshaga sin saber por qué.
 - **Sistema de temas por archivo.** Los temas son JSON, se importan desde
   Ajustes → Apariencia → Temas y se aplican sin recompilar. Formato en
   [docs/TEMAS.md](docs/TEMAS.md).
+- **Paquete propio: `com.shirogasai.player`.** El `applicationId` ya no es el
+  del proyecto original. Un telefono con la app del banco mira nombres de
+  paquetes instalados, y el nombre publico del proyecto original es una senal
+  que no hace falta dar. El paquete interno de las clases no cambia: solo el
+  identificador con el que Android instala la app.
+- **Sin ADB dentro de la app.** Se quitaron `libadb-android` y `conscrypt`, y con
+  ellos el "instalar en el reloj desde el telefono" por depuracion
+  inalambrica. Una app de musica que habla ADB no se justifica ante quien la
+  audite. Instalar en el reloj desde la capa de datos de Wear OS sigue igual.
+  Pendiente para mas adelante, si alguna vez se pide.
+- **HTTP solo en casa.** La app ya no acepta trafico sin cifrar hacia internet:
+  la configuracion de red permite HTTP unicamente a localhost, al emulador y a
+  los nombres `.local` de la red local (servidores de musica propios). Un
+  servidor remoto por HTTP tendria que agregarse a mano y con su razon.
 - **El paquete interno sigue siendo `com.music.bitchord`.** Cambiarlo obliga a
   desinstalar y perder la biblioteca del teléfono, y no se ve en ninguna parte.
 
