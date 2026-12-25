@@ -140,18 +140,20 @@ object Turntable {
         val borde = maxOf(1f, radius * 0.011f)
         for (i in CRATE_SIZE - 1 downTo 0) {
             // La de adelante se dibuja ultima: queda arriba de las otras.
-            val lift = if (i == front) sleeveH * 0.05f else 0f
-            val x = baseX + i * step
+            val lift = if (i == front) sleeveH * 0.10f else 0f
+            // La de adelante se corre un poco mas a la izquierda: se ve
+            // sacada de la caja, no una mas del monton.
+            val x = baseX + i * step - (if (i == front) sleeveW * 0.22f else 0f)
             val y = baseY - lift
             // Solo la de adelante se inclina hacia adelante; las de atras van
             // casi derechas, apenas abanicadas.
             val tilt = if (i == front) 4.5f else (-3f + i * 1.1f)
             val rad = tilt * PI.toFloat() / 180f
-            val alpha = if (i == front) 0.15f else 0.055f + 0.009f * (CRATE_SIZE - i)
+            val alpha = if (i == front) 0.13f else 0.035f + 0.007f * (CRATE_SIZE - i)
             // El borde: la misma funda un poco mas grande y un poco mas clara.
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad, grow = borde * 1.6f),
-                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.07f),
+                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.09f),
             )
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, rad),
