@@ -103,7 +103,7 @@ object Tocadiscos {
         Zona(Tecla.BALANCE, 198f, 1114f, 252f, 1252f),
         Zona(Tecla.ANTERIOR, 252f, 1114f, 336f, 1252f),
         Zona(Tecla.SIGUIENTE, 336f, 1114f, 418f, 1252f),
-        Zona(Tecla.SILENCIO, 418f, 1114f, 502f, 1252f),
+        Zona(Tecla.LETRA, 418f, 1114f, 502f, 1252f),
         Zona(Tecla.VELOCIDAD, 502f, 1114f, 585f, 1252f),
         Zona(Tecla.PLAY, 585f, 1114f, 669f, 1252f),
     )
@@ -131,7 +131,7 @@ object Tocadiscos {
 }
 
 /** Las teclas del mueble. Cada una tiene una funcion; ninguna es de relleno. */
-enum class Tecla { VOLUMEN_ARRIBA, VOLUMEN_ABAJO, BALANCE, ANTERIOR, SIGUIENTE, SILENCIO, VELOCIDAD, PLAY }
+enum class Tecla { VOLUMEN_ARRIBA, VOLUMEN_ABAJO, BALANCE, ANTERIOR, SIGUIENTE, LETRA, VELOCIDAD, PLAY }
 
 /** Donde cae una tecla, en pixeles del marco. */
 data class Zona(val tecla: Tecla, val x0: Float, val y0: Float, val x1: Float, val y1: Float)
@@ -164,7 +164,7 @@ fun TurntableDeck(
     onPlayPause: () -> Unit = {},
     onAnterior: () -> Unit = {},
     onSiguiente: () -> Unit = {},
-    onSilencio: () -> Unit = {},
+    onLetra: () -> Unit = {},
     onVelocidad: () -> Unit = {},
     onVolumen: (Float) -> Unit = {},
     onBalance: (Float) -> Unit = {},
@@ -225,6 +225,11 @@ fun TurntableDeck(
             val abajo = awaitFirstDown(requireUnconsumed = false)
             val zona = Tocadiscos.zonaEn(abajo.position, size.width.toFloat())
             if (zona == null) return@awaitEachGesture
+            // El toque en una tecla se consume aca: si no, el gesto sigue de
+            // largo y el reproductor lo lee como un deslizamiento lateral, que
+            // cambia de cancion. Eso es lo que hacia que una tecla pareciera
+            // retroceder la pista.
+            abajo.consume()
             apretada = zona.tecla
             var recorrido = 0f
             var anterior = abajo.position
@@ -254,7 +259,7 @@ fun TurntableDeck(
                     Tecla.BALANCE -> onBalance(ultimoBalance)
                     Tecla.ANTERIOR -> onAnterior()
                     Tecla.SIGUIENTE -> onSiguiente()
-                    Tecla.SILENCIO -> onSilencio()
+                    Tecla.LETRA -> onLetra()
                     Tecla.VELOCIDAD -> onVelocidad()
                     Tecla.PLAY -> onPlayPause()
                 }

@@ -4888,7 +4888,6 @@ fun NowPlayingScreen(
                         // La velocidad del plato y el ultimo volumen audible son
                         // del mueble: viven aca, no en el reproductor.
                         var velocidad45 by remember { mutableStateOf(false) }
-                        var nivelAntesDeSilencio by remember { mutableStateOf(0f) }
                         TurntableDeck(
                             // El marco de la foto: el disco entero y la aguja
                             // apoyada. La app no recorta nada mas, para que lo
@@ -4920,15 +4919,9 @@ fun NowPlayingScreen(
                                 volume.drag((volume.level.value + paso).coerceIn(0f, 1f))
                                 volume.release()
                             },
-                            onSilencio = {
-                                if (volume.level.value > 0f) {
-                                    nivelAntesDeSilencio = volume.level.value
-                                    volume.drag(0f)
-                                } else {
-                                    volume.drag(if (nivelAntesDeSilencio > 0f) nivelAntesDeSilencio else 0.5f)
-                                }
-                                volume.release()
-                            },
+                            // La tecla 6 abre la letra: la contraportada del
+                            // estuche. El mismo boton la cierra.
+                            onLetra = toggleLyrics,
                             onBalance = { balance -> PlayerSettings.setDeckBalance(balance) },
                         )
                     }
