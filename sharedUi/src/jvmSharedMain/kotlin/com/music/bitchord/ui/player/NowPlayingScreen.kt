@@ -4872,6 +4872,9 @@ fun NowPlayingScreen(
                             // 1.8 s. Cuando esta en pausa, el disco se queda quieto.
                             spin = (position.positionMs % 1800L).toFloat() / 1800f,
                             crateFront = 0,
+                            // La madera y el metal salen del APK, no de un
+                            // degradado: es lo que hace que se vea material.
+                            texture = { nombre -> PlayerSettings.turntableTexture(nombre) },
                         )
                     }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled

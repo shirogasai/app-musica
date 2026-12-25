@@ -45,10 +45,14 @@ fun TurntableDeck(
                         val centro = Offset(figure.cx, figure.cy)
                         val r = figure.radius
                         clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(centro, r)) }) {
+                            val lado = (r * 2).toInt()
+                            val origen = cubrir(imagen.width, imagen.height, lado, lado)
                             drawImage(
                                 image = imagen,
+                                srcOffset = IntOffset(origen[0], origen[1]),
+                                srcSize = IntSize(origen[2], origen[3]),
                                 dstOffset = IntOffset((centro.x - r).toInt(), (centro.y - r).toInt()),
-                                dstSize = IntSize((r * 2).toInt(), (r * 2).toInt()),
+                                dstSize = IntSize(lado, lado),
                             )
                         }
                         drawCircle(
@@ -70,6 +74,36 @@ fun TurntableDeck(
                     radius = figure.radius,
                     center = Offset(figure.cx, figure.cy),
                 )
+
+                is Turntable.Figure.Sheen -> {
+                    // La franja de luz va recortada al disco: el degradado
+                    // empieza y termina fuera del circulo y el circulo lo corta.
+                    val ang = Math.toRadians(figure.angle.toDouble())
+                    val ux = kotlin.math.cos(ang).toFloat()
+                    val uy = kotlin.math.sin(ang).toFloat()
+                    val centro = Offset(figure.cx, figure.cy)
+                    val r = figure.radius
+                    drawCircle(
+                        // Dos franjas simetricas: la luz sobre el vinilo se
+                        // ve a los costados, no en el medio del disco.
+                        brush = Brush.linearGradient(
+                            colorStops = arrayOf(
+                                0f to Color.Transparent,
+                                0.13f to Color.Transparent,
+                                0.23f to Color(figure.color),
+                                0.33f to Color.Transparent,
+                                0.67f to Color.Transparent,
+                                0.77f to Color(figure.color),
+                                0.87f to Color.Transparent,
+                                1f to Color.Transparent,
+                            ),
+                            start = Offset(centro.x - ux * r, centro.y - uy * r),
+                            end = Offset(centro.x + ux * r, centro.y + uy * r),
+                        ),
+                        radius = r,
+                        center = centro,
+                    )
+                }
 
                 is Turntable.Figure.Glow -> drawCircle(
                     brush = Brush.radialGradient(
@@ -104,8 +138,16 @@ fun TurntableDeck(
                             )
                         }
                         clipPath(forma) {
+                            val origen = cubrir(
+                                imagen.width,
+                                imagen.height,
+                                tamano.width.toInt(),
+                                tamano.height.toInt(),
+                            )
                             drawImage(
                                 image = imagen,
+                                srcOffset = IntOffset(origen[0], origen[1]),
+                                srcSize = IntSize(origen[2], origen[3]),
                                 dstOffset = IntOffset(figure.left.toInt(), figure.top.toInt()),
                                 dstSize = IntSize(tamano.width.toInt(), tamano.height.toInt()),
                             )
@@ -152,4 +194,20 @@ fun TurntableDeck(
             }
         }
     }
+}
+
+/**
+ * El recorte de la textura para cubrir una caja sin deformarla: devuelve
+ * izquierda, arriba, ancho y alto de la parte de la imagen que se usa. Es la
+ * misma cuenta que hace el render de Python, para que la prueba y el telefono
+ * muestren la misma madera.
+ */
+private fun cubrir(imagenAncho: Int, imagenAlto: Int, cajaAncho: Int, cajaAlto: Int): IntArray {
+    if (imagenAncho <= 0 || imagenAlto <= 0 || cajaAncho <= 0 || cajaAlto <= 0) {
+        return intArrayOf(0, 0, maxOf(1, imagenAncho), maxOf(1, imagenAlto))
+    }
+    val escala = maxOf(cajaAncho.toFloat() / imagenAncho, cajaAlto.toFloat() / imagenAlto)
+    val ancho = (cajaAncho / escala).toInt().coerceIn(1, imagenAncho)
+    val alto = (cajaAlto / escala).toInt().coerceIn(1, imagenAlto)
+    return intArrayOf((imagenAncho - ancho) / 2, (imagenAlto - alto) / 2, ancho, alto)
 }

@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.canvas.CanvasArtwork
@@ -74,6 +76,18 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     ): Modifier = androidAutoMixIncomingReveal(eased, reducedMotion, generation, blur)
 
     override val supportsAutoMixCanvas: Boolean get() = true
+
+    /** Las texturas del tocadiscos, leidas una vez de assets/themes. */
+    private val texturas = HashMap<String, ImageBitmap?>()
+
+    override fun turntableTexture(name: String): ImageBitmap? = texturas.getOrPut(name) {
+        runCatching {
+            app.assets.open("themes/$name.webp").use { flujo ->
+                val bytes = flujo.readBytes()
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            }
+        }.getOrNull()
+    }
 
 
     override val settings: PlayerSettingsSource = object : PlayerSettingsSource {

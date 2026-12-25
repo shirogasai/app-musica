@@ -312,6 +312,13 @@ interface PlayerSettingsSource {
     val lyricsRomaji: StateFlow<Boolean>
     /** El tocadiscos arriba de los controles, en vez de solo la portada. */
     val turntableDeck: StateFlow<Boolean>
+
+    /**
+     * Una textura del tocadiscos por nombre (madera, metal). Null cuando la
+     * plataforma no trae texturas: ahi el tocadiscos se pinta con colores
+     * planos, que es como estaba antes.
+     */
+    fun turntableTexture(name: String): ImageBitmap? = null
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
     val meteredConnection: StateFlow<Boolean?>
     /** A temporary cap over both ceilings, null when none applies — the watch's, on the phone. */

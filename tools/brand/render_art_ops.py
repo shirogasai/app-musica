@@ -14,7 +14,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 SS = 2  # supermuestreo: se dibuja al doble y se baja, para bordes suaves
 
@@ -53,6 +53,45 @@ def linear_gradient(size, p0, p1, c0, c1):
                 int(c0[3] + (c1[3] - c0[3]) * t),
             )
     return chico.resize((w, h), Image.BILINEAR)
+
+
+def band(cx, cy, radius, color, angle_deg, size):
+    """Una franja de luz: alfa maximo en el medio de la franja y cero en los bordes.
+
+    Es el reflejo sobre el vinilo. Se calcula en una grilla chica proyectando
+    cada punto sobre la direccion de la luz, y despues se recorta al circulo:
+    asi el borde del disco no se mancha.
+    """
+    ang = math.radians(angle_deg)
+    ux, uy = math.cos(ang), math.sin(ang)
+    r = max(1.0, radius)
+    n = 48
+    chico = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = chico.load()
+    alfa = (color >> 24) & 0xFF
+    rgb = ((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF)
+    for y in range(n):
+        for x in range(n):
+            fx = cx - r + (x + 0.5) / n * 2 * r
+            fy = cy - r + (y + 0.5) / n * 2 * r
+            t = ((fx - cx) * ux + (fy - cy) * uy) / r
+            # Dos franjas simetricas, una a cada lado del centro: es como se
+            # ve la luz sobre un vinilo, no un manchon en el medio.
+            u = (t + 1.0) * 0.5
+            k = max(0.0, 1.0 - abs(u - 0.23) / 0.10, 1.0 - abs(u - 0.77) / 0.10)
+            if k <= 0.0:
+                continue
+            px[x, y] = (rgb[0], rgb[1], rgb[2], int(alfa * k))
+    lado = max(2, int(2 * r))
+    grande = chico.resize((lado, lado), Image.BILINEAR)
+    mascara = Image.new("L", (lado, lado), 0)
+    ImageDraw.Draw(mascara).ellipse([0, 0, lado - 1, lado - 1], fill=255)
+    grande.putalpha(ImageChops.multiply(grande.getchannel("A"), mascara))
+    # Sin mascara en el paste: con mascara, PIL multiplica tambien el RGB por
+    # el alfa y la franja sale gris oscuro en vez de luz.
+    capa = Image.new("RGBA", size, (0, 0, 0, 0))
+    capa.paste(grande, (int(cx - r), int(cy - r)))
+    return capa
 
 
 def radial(cx, cy, radius, color, size):
@@ -152,6 +191,12 @@ def draw_ops(data, scale=1.0):
                 layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
                 ImageDraw.Draw(layer).rounded_rectangle(caja, radius=radio, fill=rgba(op["c"]))
                 img = Image.alpha_composite(img, layer)
+        elif kind == "sheen":
+            img = Image.alpha_composite(
+                img,
+                band(op["cx"] * scale, op["cy"] * scale, op["r"] * scale,
+                     op["c"], op.get("ang", 0.0), (w, h)),
+            )
         elif kind == "glow":
             img = Image.alpha_composite(
                 img,
