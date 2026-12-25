@@ -911,8 +911,6 @@ private fun SlidingPlayerDeck(
  * glyphs, a volume capsule flanked by speaker icons, and lyrics / AirPlay /
  * queue along the bottom.
  */
-@Composable
-@OptIn(ExperimentalHazeApi::class, ExperimentalHazeMaterialsApi::class)
 /**
  * Cómo convive el mueble del tocadiscos con el resto del reproductor.
  *
@@ -935,6 +933,8 @@ private enum class ModoMueble { COMPLETO, MUEBLE_MANDA, MUEBLE_ENCOGE }
 
 private val MODO_MUEBLE = ModoMueble.MUEBLE_MANDA
 
+@Composable
+@OptIn(ExperimentalHazeApi::class, ExperimentalHazeMaterialsApi::class)
 fun NowPlayingScreen(
     song: Song,
     /** Who selected this track in the active Listen Together session. */
