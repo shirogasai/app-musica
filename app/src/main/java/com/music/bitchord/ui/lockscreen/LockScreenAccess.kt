@@ -33,14 +33,28 @@ internal object LockScreenAccess {
     /** MIUI's private app-op behind "Display pop-up windows while running in the background". */
     private const val MIUI_OP_BACKGROUND_START = 10021
 
+    /**
+     * Si el reproductor de la pantalla de bloqueo existe en este fork.
+     *
+     * No: necesita dibujar encima de otras apps para arrancar desde el fondo con
+     * la pantalla apagada, y ese permiso se quito a proposito para que el telefono
+     * no tenga nada que parezca sospechoso. Los controles de la pantalla de
+     * bloqueo que Android pinta por su cuenta siguen ahi: salen del MediaSession,
+     * no de esto. Si algun dia se recupera la funcion, esto vuelve a `true` y el
+     * permiso al manifest.
+     */
+    const val AVAILABLE = false
+
     /** Whether every switch the player needs is on. */
-    fun granted(context: Context): Boolean = canDrawOverlays(context) && miuiAllows(context)
+    fun granted(context: Context): Boolean =
+        AVAILABLE && canDrawOverlays(context) && miuiAllows(context)
 
     fun canDrawOverlays(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(context)
 
     /** Opens the page for the first switch still off, so each tap moves one step along. */
     fun openNextMissing(context: Context) {
+        if (!AVAILABLE) return
         when {
             !canDrawOverlays(context) -> open(
                 context,

@@ -83,6 +83,14 @@ object AppUpdateChecker {
      * releases only through GitHub's redirect for a transferred repo, which
      * lasts as long as no new repo takes that old name.
      */
+    /**
+     * La app ya no se actualiza sola: REQUEST_INSTALL_PACKAGES se quito a
+     * proposito (ver README, "Decisiones") y sin ese permiso el APK descargado
+     * no puede llegar al instalador. La comprobacion queda apagada entera para
+     * no ofrecer una actualizacion que despues no se puede instalar.
+     */
+    private const val ENABLED = false
+
     private const val RELEASE_REPO = "shirogasai/app-musica"
 
     private fun releasesUrl(repo: String) = "https://api.github.com/repos/$repo/releases"
@@ -119,6 +127,7 @@ object AppUpdateChecker {
     )
 
     suspend fun check() = withContext(Dispatchers.IO) {
+        if (!ENABLED) return@withContext
         runCatching {
             val prefix = BuildConfig.UPDATE_APK_PREFIX
             val abis = Build.SUPPORTED_ABIS.toList()

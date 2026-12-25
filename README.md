@@ -1,3 +1,40 @@
+# App de música (fork de BitChord)
+
+Este repositorio es un fork personal de [BitChord](https://github.com/TeamBitChord/BitChord),
+hecho para un teléfono y un usuario. No es un proyecto público, no está afiliado
+al proyecto original y no recibe su soporte. La licencia es la misma, GPL-3.0
+(ver [LICENSE](LICENSE) y [NOTICE](NOTICE)): el código sigue siendo libre y
+cualquiera puede reusarlo bajo esos términos.
+
+## Decisiones de este fork
+
+Se anotan aquí para que nadie las deshaga sin saber por qué.
+
+- **Sin actualizaciones automáticas.** Se quitó el permiso
+  `REQUEST_INSTALL_PACKAGES` y la comprobación de versiones queda apagada
+  (`AppUpdateChecker.ENABLED = false`). El APK se instala a mano. Motivo: una
+  app que se instala actualizaciones a sí misma es de lo que más mira un banco
+  al marcar software como peligroso, y el teléfono de este proyecto lleva la app
+  de su banco.
+- **Sin dibujar encima de otras apps.** Se quitó `SYSTEM_ALERT_WINDOW` y, con
+  él, el reproductor propio de la pantalla de bloqueo
+  (`LockScreenAccess.AVAILABLE = false`). Los controles de la pantalla de
+  bloqueo que pinta Android siguen funcionando: vienen del MediaSession, no de
+  un overlay. Motivo: mismo que el anterior.
+- **Sistema de temas por archivo.** Los temas son JSON, se importan desde
+  Ajustes → Apariencia → Temas y se aplican sin recompilar. Formato en
+  [docs/TEMAS.md](docs/TEMAS.md).
+- **El paquete interno sigue siendo `com.music.bitchord`.** Cambiarlo obliga a
+  desinstalar y perder la biblioteca del teléfono, y no se ve en ninguna parte.
+
+## Lo que sigue del proyecto original
+
+Todo lo demás: el motor de reproducción, la integración con YouTube Music, la
+biblioteca local (WebDAV, SMB), Last.fm, Discord y el reloj. La documentación
+del proyecto original sigue debajo de esta línea.
+
+---
+
 <div align="center">
 
 <br/>

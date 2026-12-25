@@ -1693,7 +1693,9 @@ fun SettingsScreen(
             footer = stringResource(R.string.lock_screen_footer),
         ) {
             val lockScreenPlayerTitle = stringResource(R.string.lock_screen_player)
-            row(lockScreenPlayerTitle, "lock screen", "lockscreen", "keyguard", "player") {
+            // En este fork la funcion esta apagada (ver LockScreenAccess.AVAILABLE):
+            // su permiso se quito a proposito, asi que la fila no se ofrece.
+            if (LockScreenAccess.AVAILABLE) row(lockScreenPlayerTitle, "lock screen", "lockscreen", "keyguard", "player") {
                 val context = LocalContext.current
                 // Read again on every return to the app: the switch it needs is
                 // turned on in the system's settings, not here.

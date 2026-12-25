@@ -6,8 +6,11 @@
     <!-- Tells Wi-Fi from mobile data, so the matching quality ceiling applies. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- The lock screen player starts from the background when the screen turns off. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!--
+      SYSTEM_ALERT_WINDOW se quito a proposito en este fork: el reproductor de la
+      pantalla de bloqueo que lo necesitaba (arrancar desde el fondo cuando la
+      pantalla se apaga) queda desactivado en la v1. Ver README, "Decisiones".
+    -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Saving a track to Music outlives the screen it was asked from. -->
@@ -41,11 +44,9 @@
         android:maxSdkVersion="30" />
 
     <!--
-      In-app updates: handing a downloaded APK to the system installer. The
-      per-app "install unknown apps" switch is still the user's to flip; this
-      only lets the request reach the installer.
+      REQUEST_INSTALL_PACKAGES se quito a proposito en este fork: la app ya no se
+      actualiza sola. El APK se instala a mano. Ver README, "Decisiones".
     -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Reading local audio files across the device -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
