@@ -116,11 +116,18 @@ class EqualizerProcessor : BaseAudioProcessor() {
      * playing track.
      */
     fun setTuning(enabled: Boolean, curve: EqCurve, balance: Float) {
-        target = if (enabled) Tuning(curve, balance.coerceIn(-1f, 1f)) else Tuning.OFF
+        // El balance vale por si solo: es un control del mueble, no una parte
+        // del ecualizador, y tiene que sonar aunque la curva este apagada. La
+        // curva plana no cambia nada, solo deja pasar el balance.
+        curvaEncendida = enabled
+        target = Tuning(if (enabled) curve else EqCurve.FLAT, balance.coerceIn(-1f, 1f))
     }
 
+    @Volatile
+    private var curvaEncendida = false
+
     val isEnabled: Boolean
-        get() = target !== Tuning.OFF
+        get() = curvaEncendida
 
     /**
      * Configures the Float32 DSP engine for [sampleRate] and [channelCount].

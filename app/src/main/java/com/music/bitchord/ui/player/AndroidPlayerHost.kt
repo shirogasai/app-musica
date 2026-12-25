@@ -99,6 +99,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val lyricsRomaji get() = AppSettings.lyricsRomaji
         override val turntableDeck get() = AppSettings.turntableDeck
+        override val deckBalance get() = AppSettings.equalizerBalance
+        override fun setDeckBalance(value: Float) = AppSettings.setEqualizerBalance(value)
 
         /** Las texturas del tocadiscos, leidas una vez de assets/themes. */
         private val texturas = HashMap<String, ImageBitmap?>()

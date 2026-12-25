@@ -314,6 +314,15 @@ interface PlayerSettingsSource {
     val turntableDeck: StateFlow<Boolean>
 
     /**
+     * El balance que marca el fader del mueble: -1 a la izquierda, +1 a la
+     * derecha, 0 centrado. Es el mismo balance del ecualizador: hay un solo
+     * control de balance en la app, el del mueble.
+     */
+    val deckBalance: StateFlow<Float> get() = MutableStateFlow(0f)
+
+    fun setDeckBalance(value: Float) {}
+
+    /**
      * Una textura del tocadiscos por nombre (madera, metal). Null cuando la
      * plataforma no trae texturas: ahi el tocadiscos se pinta con colores
      * planos, que es como estaba antes.

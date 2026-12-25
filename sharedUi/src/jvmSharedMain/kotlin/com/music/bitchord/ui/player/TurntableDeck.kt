@@ -1,14 +1,19 @@
 package com.music.bitchord.ui.player
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -20,6 +25,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
@@ -39,28 +46,89 @@ import kotlin.math.roundToInt
  */
 object Tocadiscos {
     const val MARCO_W = 756f
-    const val MARCO_H = 604f
+
+    /**
+     * El marco es la foto entera del mueble, y mide 9:16 exactos, asi que en un
+     * telefono vertical entra justo sin recortar nada: se ve el plato, el brazo
+     * y la botonera completa. Antes el marco era un recorte de 604 px que
+     * cortaba justo por encima de las teclas.
+     */
+    const val MARCO_H = 1344f
 
     /** El ancho sobre el alto del marco, para el `aspectRatio` de la pantalla. */
     const val MARCO_ASPECTO = MARCO_W / MARCO_H
 
     /** El pin del centro del disco: el eje sobre el que gira. */
     const val PIN_X = 381f
-    const val PIN_Y = 313f
+    const val PIN_Y = 409f
 
     /** Radio del vinilo. Las capas del disco y de la luz cubren +/- este radio. */
     const val RADIO_DISCO = 260.7f
 
-    /** El pivote del brazo, abajo a la derecha, fuera del marco. */
+    /** El pivote del brazo, abajo a la derecha. */
     const val PIVOTE_X = 588f
-    const val PIVOTE_Y = 821f
+    const val PIVOTE_Y = 917f
+
+    /** 33 vueltas y un tercio por minuto: una vuelta cada 1800 ms. */
+    const val MS_POR_VUELTA_33 = 1800f
+
+    /** 45 vueltas por minuto: una vuelta cada 1333 ms. */
+    const val MS_POR_VUELTA_45 = 1333f
+
+    /** Cuanto se hunde una tecla al pulsarla, en pixeles del marco. */
+    const val HUNDIDO = 9f
+
+    /** La luz del 33/45, apagada en reposo y encendida cuando el plato va a 45. */
+    const val LUZ_X0 = 521f
+    const val LUZ_Y0 = 1144f
+    const val LUZ_X1 = 534f
+    const val LUZ_Y1 = 1149f
 
     /**
-     * 33 vueltas y un tercio por minuto: una vuelta cada 1800 ms, o sea
-     * 0,2 grados por milisegundo.
+     * Las ocho teclas del mueble, medidas sobre su foto.
+     *
+     * Cada una hace algo de verdad; no hay ninguna de relleno. El balancin de
+     * la izquierda es una sola pieza partida en dos: arriba sube el volumen,
+     * abajo lo baja.
      */
-    const val MS_POR_VUELTA = 1800f
+    val ZONAS = listOf(
+        Zona(Tecla.VOLUMEN_ARRIBA, 59f, 1114f, 198f, 1182f),
+        Zona(Tecla.VOLUMEN_ABAJO, 59f, 1182f, 198f, 1252f),
+        Zona(Tecla.BALANCE, 198f, 1114f, 252f, 1252f),
+        Zona(Tecla.ANTERIOR, 252f, 1114f, 336f, 1252f),
+        Zona(Tecla.SIGUIENTE, 336f, 1114f, 418f, 1252f),
+        Zona(Tecla.SILENCIO, 418f, 1114f, 502f, 1252f),
+        Zona(Tecla.VELOCIDAD, 502f, 1114f, 585f, 1252f),
+        Zona(Tecla.PLAY, 585f, 1114f, 669f, 1252f),
+    )
+
+    /** Que tecla hay bajo un punto de la pantalla, o null si no hay ninguna. */
+    fun zonaEn(punto: Offset, anchoPx: Float): Zona? {
+        if (anchoPx <= 0f) return null
+        val escala = anchoPx / MARCO_W
+        val x = punto.x / escala
+        val y = punto.y / escala
+        return ZONAS.firstOrNull { x >= it.x0 && x <= it.x1 && y >= it.y0 && y <= it.y1 }
+    }
+
+    /**
+     * El balance que marca el fader segun donde se toque: +1 arriba del todo
+     * (derecha), -1 abajo (izquierda), 0 en el centro.
+     */
+    fun balanceEn(yPx: Float, altoPx: Float): Float {
+        if (altoPx <= 0f) return 0f
+        val escala = altoPx / MARCO_H
+        val f = ZONAS.first { it.tecla == Tecla.BALANCE }
+        val t = ((yPx / escala - f.y0) / (f.y1 - f.y0)).coerceIn(0f, 1f)
+        return (1f - 2f * t).coerceIn(-1f, 1f)
+    }
 }
+
+/** Las teclas del mueble. Cada una tiene una funcion; ninguna es de relleno. */
+enum class Tecla { VOLUMEN_ARRIBA, VOLUMEN_ABAJO, BALANCE, ANTERIOR, SIGUIENTE, SILENCIO, VELOCIDAD, PLAY }
+
+/** Donde cae una tecla, en pixeles del marco. */
+data class Zona(val tecla: Tecla, val x0: Float, val y0: Float, val x1: Float, val y1: Float)
 
 /**
  * El tocadiscos del reproductor, armado con las capas de la foto del usuario.
@@ -79,7 +147,15 @@ fun TurntableDeck(
     modifier: Modifier = Modifier,
     playing: Boolean = false,
     hayPista: Boolean = false,
+    velocidad45: Boolean = false,
     layer: (String) -> ImageBitmap? = { null },
+    onPlayPause: () -> Unit = {},
+    onAnterior: () -> Unit = {},
+    onSiguiente: () -> Unit = {},
+    onSilencio: () -> Unit = {},
+    onVelocidad: () -> Unit = {},
+    onVolumen: (Float) -> Unit = {},
+    onBalance: (Float) -> Unit = {},
 ) {
     val mueble = layer("base")
     val disco = layer("disco")
@@ -88,6 +164,11 @@ fun TurntableDeck(
     val sombra = layer("sombra")
 
     val girando = playing && hayPista
+    val msPorVuelta = if (velocidad45) Tocadiscos.MS_POR_VUELTA_45 else Tocadiscos.MS_POR_VUELTA_33
+
+    // La tecla que tiene el dedo encima. Se hunde mientras dura el toque, y la
+    // de play ademas se queda hundida todo el rato que suena.
+    var apretada by remember { mutableStateOf<Tecla?>(null) }
 
     // El giro se acumula cuadro a cuadro y no se saca de la posicion del
     // reproductor: esa posicion llega a saltos de medio segundo, y al girar
@@ -95,14 +176,12 @@ fun TurntableDeck(
     // sabe en que segundo va la cancion; solo gira.
     val giro = remember { mutableFloatStateOf(0f) }
     val velocidad = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(girando) {
+    LaunchedEffect(girando, msPorVuelta) {
         var antes = 0L
         while (true) {
             val sigue = withFrameNanos { ahora ->
                 if (antes != 0L) {
                     val dt = ((ahora - antes) / 1_000_000.0).toFloat().coerceIn(0f, 64f)
-                    // Ni arranca ni frena de golpe: medio segundo para llegar a
-                    // las 33 y un poco mas para quedarse quieto.
                     val objetivo = if (girando) 1f else 0f
                     val paso = dt / if (objetivo > velocidad.floatValue) 420f else 900f
                     velocidad.floatValue = if (objetivo > velocidad.floatValue) {
@@ -112,7 +191,7 @@ fun TurntableDeck(
                     }
                     if (velocidad.floatValue > 0f) {
                         giro.floatValue = (
-                            giro.floatValue + dt * velocidad.floatValue * (360f / Tocadiscos.MS_POR_VUELTA)
+                            giro.floatValue + dt * velocidad.floatValue * (360f / msPorVuelta)
                             ) % 360f
                     }
                 }
@@ -123,15 +202,52 @@ fun TurntableDeck(
         }
     }
 
-    // El brazo NO gira. El recorte lo corta en el borde de abajo, asi que
-    // cualquier angulo que no sea el de la foto deja a la vista el canto del
-    // tubo cortado, y se lee como una pieza suelta. Lo que se mueve es el
-    // disco; el brazo aparece y desaparece con un fundido corto, que es lo
-    // unico que este encuadre admite sin mentir.
-    // El brazo se dibuja siempre. El hueco que deja en la base todavia no se
-    // rellena bien: al esconderlo se ve una mancha con su forma sobre el aro.
-    // Hasta que ese relleno este resuelto, el brazo no se esconde.
+    // El brazo NO gira: el recorte lo corta en el borde de abajo y cualquier
+    // angulo deja a la vista el canto del tubo. Lo que se mueve es el disco.
     val presenciaBrazo = 1f
+
+    // Las teclas son los controles: no hay botones flotantes encima del mueble.
+    val gestos = Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            val abajo = awaitFirstDown(requireUnconsumed = false)
+            val zona = Tocadiscos.zonaEn(abajo.position, size.width.toFloat())
+            if (zona == null) return@awaitEachGesture
+            apretada = zona.tecla
+            var recorrido = 0f
+            var anterior = abajo.position
+            var ultimoBalance = Tocadiscos.balanceEn(abajo.position.y, size.height.toFloat())
+            while (true) {
+                val evento = awaitPointerEvent()
+                val cambio = evento.changes.firstOrNull { it.id == abajo.id } ?: break
+                if (cambio.changedToUpIgnoreConsumed()) break
+                recorrido += (cambio.position - anterior).getDistance()
+                anterior = cambio.position
+                if (zona.tecla == Tecla.BALANCE) {
+                    val b = Tocadiscos.balanceEn(cambio.position.y, size.height.toFloat())
+                    if (b != ultimoBalance) {
+                        ultimoBalance = b
+                        onBalance(b)
+                    }
+                }
+                cambio.consume()
+            }
+            apretada = null
+            // Un arrastre sobre el fader ya movio el balance; el resto cuenta
+            // como toque si el dedo no se fue a ningun lado.
+            if (recorrido < 14f) {
+                when (zona.tecla) {
+                    Tecla.VOLUMEN_ARRIBA -> onVolumen(0.06f)
+                    Tecla.VOLUMEN_ABAJO -> onVolumen(-0.06f)
+                    Tecla.BALANCE -> onBalance(ultimoBalance)
+                    Tecla.ANTERIOR -> onAnterior()
+                    Tecla.SIGUIENTE -> onSiguiente()
+                    Tecla.SILENCIO -> onSilencio()
+                    Tecla.VELOCIDAD -> onVelocidad()
+                    Tecla.PLAY -> onPlayPause()
+                }
+            }
+        }
+    }
 
     if (mueble == null || disco == null) {
         DeckDibujado(
@@ -142,16 +258,29 @@ fun TurntableDeck(
         return
     }
 
-    Canvas(modifier) {
+    Canvas(modifier.then(gestos)) {
         val escala = size.width / Tocadiscos.MARCO_W
         val ancho = (Tocadiscos.MARCO_W * escala).roundToInt()
         val alto = (Tocadiscos.MARCO_H * escala).roundToInt()
         clipRect(0f, 0f, size.width, size.height) {
-            // 1) El mueble, con su plato y su botonera: la foto, recortada.
+            // 1) El mueble, con su plato y su botonera: la foto entera.
             capa(mueble, escala, ancho, alto)
 
-            // 2) El disco, girando sobre el pin. La luz NO gira con el: va
-            //    despues y quieta, porque el reflejo lo pone la habitacion.
+            // 1b) Las teclas hundidas. La de play mientras suena; cualquiera
+            //     mientras el dedo esta encima. Es la misma foto corrida hacia
+            //     abajo con el hueco en sombra, no un dibujo nuevo.
+            if (girando) teclaHundida(mueble, escala, Tocadiscos.ZONAS.first { it.tecla == Tecla.PLAY })
+            apretada?.let { t ->
+                if (!(t == Tecla.PLAY && girando)) {
+                    Tocadiscos.ZONAS.firstOrNull { it.tecla == t }?.let { teclaHundida(mueble, escala, it) }
+                }
+            }
+            // La luz del 33/45 solo esta encendida cuando el plato va a 45.
+            if (velocidad45) {
+                luzVelocidad(escala, hundida = apretada == Tecla.VELOCIDAD)
+            }
+
+            // 2) El disco, girando sobre el pin. La luz NO gira con el.
             val r = Tocadiscos.RADIO_DISCO * escala
             val cx = Tocadiscos.PIN_X * escala
             val cy = Tocadiscos.PIN_Y * escala
@@ -178,19 +307,60 @@ fun TurntableDeck(
                 )
             }
 
-            // 3) El brazo, en la posicion en la que lo dejo la foto, y su
-            //    sombra debajo. Apagado no se dibuja: sin nada sonando, lo que
-            //    se ve es el mueble con el plato quieto.
+            // 3) El brazo y su sombra, en la posicion en la que lo dejo la foto.
             if (presenciaBrazo > 0.001f) {
-                if (sombra != null) {
-                    capa(sombra, escala, ancho, alto, alfa = presenciaBrazo)
-                }
-                if (brazo != null) {
-                    capa(brazo, escala, ancho, alto, alfa = presenciaBrazo)
-                }
+                if (sombra != null) capa(sombra, escala, ancho, alto, alfa = presenciaBrazo)
+                if (brazo != null) capa(brazo, escala, ancho, alto, alfa = presenciaBrazo)
             }
         }
     }
+}
+
+/**
+ * Una tecla hundida: se vuelve a pintar la misma foto de esa tecla corrida
+ * hacia abajo, y el hueco que deja arriba se tapa con sombra. Nada inventado.
+ */
+private fun DrawScope.teclaHundida(mueble: ImageBitmap, escala: Float, zona: Zona) {
+    val dz = Tocadiscos.HUNDIDO * escala
+    val x = (zona.x0 * escala).roundToInt()
+    val y = (zona.y0 * escala).roundToInt()
+    val w = ((zona.x1 - zona.x0) * escala).roundToInt()
+    val h = ((zona.y1 - zona.y0) * escala).roundToInt()
+    drawImage(
+        image = mueble,
+        srcOffset = IntOffset(zona.x0.roundToInt(), zona.y0.roundToInt()),
+        srcSize = IntSize((zona.x1 - zona.x0).roundToInt(), (zona.y1 - zona.y0).roundToInt()),
+        dstOffset = IntOffset(x, (y + dz).roundToInt()),
+        dstSize = IntSize(w, h),
+        filterQuality = FilterQuality.High,
+    )
+    // El hueco de arriba: la sombra del canto de la tecla que se fue abajo.
+    drawRect(Color.Black.copy(alpha = 0.55f), Offset(x.toFloat(), y.toFloat()), Size(w.toFloat(), dz))
+    // Y la cara pierde un poco de luz, como una tecla hundida.
+    drawRect(Color.Black.copy(alpha = 0.07f), Offset(x.toFloat(), y + dz), Size(w.toFloat(), h.toFloat()))
+}
+
+/**
+ * La luz del 33/45, encendida.
+ *
+ * Es el indicador que ya trae el mueble, medido en su foto: 13 x 5 px, la
+ * misma pieza que el del 45, que ahi esta apagado. No se agranda ni un pixel;
+ * lo unico que se hace es subirle el brillo, con un halo de 1,4 px. Y si la
+ * tecla esta hundida, la luz baja con ella.
+ */
+private fun DrawScope.luzVelocidad(escala: Float, hundida: Boolean) {
+    val dz = if (hundida) Tocadiscos.HUNDIDO * escala else 0f
+    val x0 = Tocadiscos.LUZ_X0 * escala
+    val y0 = Tocadiscos.LUZ_Y0 * escala + dz
+    val x1 = Tocadiscos.LUZ_X1 * escala
+    val y1 = Tocadiscos.LUZ_Y1 * escala + dz
+    val halo = 1.4f * escala
+    drawRect(
+        Color(0x2EF8F6F0),
+        Offset(x0 - halo, y0 - halo),
+        Size((x1 - x0) + halo * 2f, (y1 - y0) + halo * 2f),
+    )
+    drawRect(Color(0xFFF8F6F0), Offset(x0, y0), Size(x1 - x0, y1 - y0))
 }
 
 /** Una capa entera del marco, escalada al tamano que tiene en pantalla. */

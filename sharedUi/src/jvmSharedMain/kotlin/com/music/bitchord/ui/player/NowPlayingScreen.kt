@@ -4863,6 +4863,10 @@ fun NowPlayingScreen(
                     // pantalla: si esta apagado, este bloque no existe.
                     val turntableOn by PlayerSettings.turntableDeck.collectAsStateWithLifecycle()
                     if (turntableOn) {
+                        // La velocidad del plato y el ultimo volumen audible son
+                        // del mueble: viven aca, no en el reproductor.
+                        var velocidad45 by remember { mutableStateOf(false) }
+                        var nivelAntesDeSilencio by remember { mutableStateOf(0f) }
                         TurntableDeck(
                             // El marco de la foto: el disco entero y la aguja
                             // apoyada. La app no recorta nada mas, para que lo
@@ -4875,9 +4879,30 @@ fun NowPlayingScreen(
                             // nada cargado es un plato apagado.
                             playing = isPlaying,
                             hayPista = song != null,
+                            velocidad45 = velocidad45,
                             // Las cinco piezas salen del APK: son su foto, no
                             // un dibujo. Sin ellas, figuras como antes.
                             layer = { nombre -> PlayerSettings.turntableLayer(nombre) },
+                            // Las teclas del mueble son los controles. No hay
+                            // botones flotantes encima de la foto.
+                            onPlayPause = onPlayPause,
+                            onAnterior = onPrevious,
+                            onSiguiente = onNext,
+                            onVelocidad = { velocidad45 = !velocidad45 },
+                            onVolumen = { paso ->
+                                volume.drag((volume.level.value + paso).coerceIn(0f, 1f))
+                                volume.release()
+                            },
+                            onSilencio = {
+                                if (volume.level.value > 0f) {
+                                    nivelAntesDeSilencio = volume.level.value
+                                    volume.drag(0f)
+                                } else {
+                                    volume.drag(if (nivelAntesDeSilencio > 0f) nivelAntesDeSilencio else 0.5f)
+                                }
+                                volume.release()
+                            },
+                            onBalance = { balance -> PlayerSettings.setDeckBalance(balance) },
                         )
                     }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled
