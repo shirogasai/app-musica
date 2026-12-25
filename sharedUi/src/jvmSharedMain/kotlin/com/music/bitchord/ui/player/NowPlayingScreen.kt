@@ -928,11 +928,12 @@ private fun SlidingPlayerDeck(
  *   que sobra, con margen a los lados.
  *
  * Cambiar esta línea es todo lo que hace falta para pasar de una a otra. Hoy está
- * en [COMPLETO] porque la decisión es de Shiro y todavía no la tomó.
+ * en [MUEBLE_MANDA]: con el mueble puesto, los controles son sus teclas y no hay
+ * botones blancos ni barra de volumen debajo.
  */
 private enum class ModoMueble { COMPLETO, MUEBLE_MANDA, MUEBLE_ENCOGE }
 
-private val MODO_MUEBLE = ModoMueble.COMPLETO
+private val MODO_MUEBLE = ModoMueble.MUEBLE_MANDA
 
 fun NowPlayingScreen(
     song: Song,

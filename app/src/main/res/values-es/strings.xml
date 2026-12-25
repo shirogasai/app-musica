@@ -909,7 +909,7 @@
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Muestra la lectura bajo las letras en japonés y coreano</string>
     <string name="turntable_deck">Tocadiscos</string>
-    <string name="turntable_deck_subtitle">Pone el mueble del tocadiscos en el reproductor: el plato, el brazo y las teclas que manejan la musica. Viene apagado.</string>
+    <string name="turntable_deck_subtitle">El mueble lo trae el tema. Esto solo lo apaga a mano si no lo quieres ver.</string>
 
     <string name="card_plays_format">%1$s reproducciones</string>
 

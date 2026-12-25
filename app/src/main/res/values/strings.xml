@@ -1245,7 +1245,7 @@
     <string name="romaji_lyrics">Romaji</string>
     <string name="romaji_lyrics_subtitle">Show the reading under Japanese and Korean lyrics</string>
     <string name="turntable_deck">Turntable</string>
-    <string name="turntable_deck_subtitle">Puts the turntable cabinet in the player: the platter, the arm and the keys that control the music. Off by default.</string>
+    <string name="turntable_deck_subtitle">The theme brings the cabinet. This only turns it off by hand when you do not want to see it.</string>
 
 
     <string name="lyrics_debug_logs">Lyrics debug logs</string>
