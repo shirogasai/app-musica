@@ -34,6 +34,8 @@ data class ThemeArt(
     val ornaments: List<ArtOrnament> = emptyList(),
     /** Tira de bombillas de marquesina pegada a un borde. */
     val bulbs: ArtBulbs? = null,
+    /** Marcas radiales alrededor de un circulo, como las de un dial. */
+    val ticks: ArtTicks? = null,
     /** Marco interior. */
     val frame: ArtFrame? = null,
     /** Grano de papel, lo que hace que no se vea plastico. */
@@ -137,6 +139,22 @@ data class ArtBulbs(
 )
 
 @Serializable
+data class ArtTicks(
+    val color: String,
+    val x: Float = 0.5f,
+    val y: Float = 0.5f,
+    val radius: Float = 0.3f,
+    val count: Int = 60,
+    val sweep: Float = 360f,
+    val start: Float = 0f,
+    val length: Float = 0.12f,
+    val width: Float = 0.0022f,
+    val alpha: Float = 0.5f,
+    val majorEvery: Int = 5,
+    val majorLength: Float = 0.22f,
+)
+
+@Serializable
 data class ArtFrame(
     val color: String,
     /** Distancia al borde, como fraccion del lado menor. */
@@ -156,4 +174,5 @@ data class ArtGrain(
 /** Si el tema no trae nada que dibujar, la capa no se pinta y no cuesta nada. */
 fun ThemeArt.isBlank(): Boolean =
     gradient == null && glow.isEmpty() && beams == null && burst == null &&
-        pattern == null && ornaments.isEmpty() && bulbs == null && frame == null && grain == null
+        pattern == null && ornaments.isEmpty() && bulbs == null && ticks == null &&
+        frame == null && grain == null

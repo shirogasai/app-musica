@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "ultravioleta",
+  "name": "Ultravioleta",
+  "author": "Shiro",
+  "description": "Violeta profundo con resplandor lila y bloques de color pleno.",
+  "dark": true,
+  "colors": {
+    "primary": "#B07CFF",
+    "onPrimary": "#1A0A2E",
+    "primaryContainer": "#4B2A7A",
+    "onPrimaryContainer": "#F0E4FF",
+    "secondary": "#FF5FA2",
+    "onSecondary": "#2A0016",
+    "secondaryContainer": "#5E1240",
+    "onSecondaryContainer": "#FFD9E7",
+    "tertiary": "#7BE0FF",
+    "onTertiary": "#002028",
+    "background": "#170B26",
+    "onBackground": "#F4ECFF",
+    "surface": "#1F1033",
+    "onSurface": "#F4ECFF",
+    "surfaceVariant": "#2A1745",
+    "onSurfaceVariant": "#C3B0E8",
+    "surfaceContainer": "#221236",
+    "surfaceContainerHigh": "#281643",
+    "surfaceContainerHighest": "#2E1A4D",
+    "surfaceContainerLow": "#1B0E2C",
+    "surfaceContainerLowest": "#120821",
+    "surfaceBright": "#3A2360",
+    "surfaceDim": "#150A22",
+    "outline": "#3A2456",
+    "outlineVariant": "#2A1A40",
+    "inverseSurface": "#F4ECFF",
+    "inverseOnSurface": "#1F1033",
+    "inversePrimary": "#7B4DFF",
+    "error": "#FFB4AB",
+    "onError": "#690005"
+  },
+  "shapes": {
+    "small": 14,
+    "medium": 22,
+    "large": 30
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 1.0
+  },
+  "art": {
+    "gradient": {
+      "from": "#6B2FA0",
+      "to": "#170B26",
+      "angle": 90
+    },
+    "glow": [
+      {
+        "color": "#B07CFF",
+        "x": 0.3,
+        "y": 0.1,
+        "radius": 1.1,
+        "alpha": 0.26
+      },
+      {
+        "color": "#FF5FA2",
+        "x": 0.85,
+        "y": 0.35,
+        "radius": 0.55,
+        "alpha": 0.12
+      }
+    ],
+    "frame": {
+      "color": "#B07CFF",
+      "inset": 0.028,
+      "width": 0.0022,
+      "alpha": 0.18
+    },
+    "grain": {
+      "alpha": 0.045,
+      "seed": 31,
+      "density": 50
+    }
+  }
+}

@@ -61,6 +61,16 @@ sealed interface ArtOp {
         val decoration: Boolean = false,
     ) : ArtOp
 
+    /** Segmento suelto: una marca del dial. */
+    data class Line(
+        val x0: Float,
+        val y0: Float,
+        val x1: Float,
+        val y1: Float,
+        val color: Int,
+        val width: Float,
+    ) : ArtOp
+
     /** Marco: rectangulo de contorno. */
     data class StrokeRect(
         val left: Float,
@@ -299,6 +309,32 @@ fun buildArtOps(art: ThemeArt, width: Float, height: Float): List<ArtOp> {
                     }
                     ops += ArtOp.Circle(cx = cx, cy = cy, radius = radius, color = withAlpha(color, alpha))
                 }
+            }
+        }
+    }
+
+    art.ticks?.let { ticks ->
+        val color = parseHexColorArgb(ticks.color)
+        if (color != null && ticks.count > 0) {
+            val cx = ticks.x * w
+            val cy = ticks.y * h
+            val radius = ticks.radius * unit
+            val count = ticks.count.coerceIn(2, 360)
+            val sweep = ticks.sweep.coerceIn(1f, 360f)
+            val step = if (count == 1) 0f else sweep / (count - 1)
+            for (i in 0 until count) {
+                val angle = (ticks.start + i * step) * PI.toFloat() / 180f
+                val major = ticks.majorEvery > 0 && i % ticks.majorEvery == 0
+                val length = radius * if (major) ticks.majorLength else ticks.length
+                val inner = radius - length
+                ops += ArtOp.Line(
+                    x0 = cx + inner * cos(angle),
+                    y0 = cy + inner * sin(angle),
+                    x1 = cx + radius * cos(angle),
+                    y1 = cy + radius * sin(angle),
+                    color = withAlpha(color, ticks.alpha),
+                    width = (ticks.width * unit).coerceAtLeast(1f),
+                )
             }
         }
     }

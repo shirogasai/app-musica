@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": "aguja",
+  "name": "Aguja",
+  "author": "Shiro",
+  "description": "Negro de instrumento: marcas de dial, aguja ambar y nada mas.",
+  "dark": true,
+  "colors": {
+    "primary": "#F2F2F4",
+    "onPrimary": "#0A0A0C",
+    "primaryContainer": "#1C1C21",
+    "onPrimaryContainer": "#EDEDF0",
+    "secondary": "#E0A75E",
+    "onSecondary": "#1A1206",
+    "secondaryContainer": "#33260F",
+    "onSecondaryContainer": "#F7DFB8",
+    "tertiary": "#9A9AA2",
+    "onTertiary": "#0A0A0C",
+    "background": "#08080A",
+    "onBackground": "#EDEDF0",
+    "surface": "#101013",
+    "onSurface": "#EDEDF0",
+    "surfaceVariant": "#17171B",
+    "onSurfaceVariant": "#8C8C93",
+    "surfaceContainer": "#121216",
+    "surfaceContainerHigh": "#17171C",
+    "surfaceContainerHighest": "#1D1D23",
+    "surfaceContainerLow": "#0D0D10",
+    "surfaceContainerLowest": "#050506",
+    "surfaceBright": "#26262C",
+    "surfaceDim": "#08080A",
+    "outline": "#2A2A2F",
+    "outlineVariant": "#1E1E23",
+    "inverseSurface": "#EDEDF0",
+    "inverseOnSurface": "#101013",
+    "inversePrimary": "#B9B9C0",
+    "error": "#FFB4AB",
+    "onError": "#690005"
+  },
+  "shapes": {
+    "small": 6,
+    "medium": 10,
+    "large": 14
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 0.98
+  },
+  "art": {
+    "gradient": {
+      "from": "#0C0C0F",
+      "to": "#08080A",
+      "angle": 90
+    },
+    "glow": [
+      {
+        "color": "#E0A75E",
+        "x": 0.5,
+        "y": 0.06,
+        "radius": 0.7,
+        "alpha": 0.1
+      }
+    ],
+    "ticks": {
+      "color": "#8C8C93",
+      "x": 0.5,
+      "y": 0.52,
+      "radius": 0.34,
+      "count": 72,
+      "sweep": 300,
+      "start": 120,
+      "length": 0.1,
+      "width": 0.0018,
+      "alpha": 0.35,
+      "majorEvery": 6,
+      "majorLength": 0.2
+    },
+    "frame": {
+      "color": "#3A3A41",
+      "inset": 0.022,
+      "width": 0.0018,
+      "alpha": 0.45
+    },
+    "grain": {
+      "alpha": 0.055,
+      "seed": 47,
+      "density": 70
+    }
+  }
+}

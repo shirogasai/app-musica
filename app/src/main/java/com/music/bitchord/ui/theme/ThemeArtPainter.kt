@@ -100,6 +100,13 @@ private fun DrawScope.drawArtOp(op: ArtOp) {
             }
         }
 
+        is ArtOp.Line -> drawLine(
+            color = Color(op.color),
+            start = Offset(op.x0, op.y0),
+            end = Offset(op.x1, op.y1),
+            strokeWidth = op.width,
+        )
+
         is ArtOp.StrokeRect -> drawRect(
             color = Color(op.color),
             topLeft = Offset(op.left, op.top),

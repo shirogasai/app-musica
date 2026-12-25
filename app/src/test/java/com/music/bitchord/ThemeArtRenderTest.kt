@@ -87,7 +87,7 @@ class ThemeArtRenderTest {
     fun el_arte_de_los_temas_se_escribe_para_mirarlo() {
         val outDir = File("build/reports/theme-art")
         outDir.mkdirs()
-        for (id in listOf("sakura-brutal", "nocturno-7")) {
+        for (id in listOf("sakura-brutal", "nocturno-7", "ultravioleta", "aguja")) {
             val spec = ThemeFormat.parse(themeFile(id).readText()).getOrThrow()
             assertTrue("el tema $id deberia traer arte", !spec.art.isBlank())
             val ops = buildArtOps(spec.art, width, height)
