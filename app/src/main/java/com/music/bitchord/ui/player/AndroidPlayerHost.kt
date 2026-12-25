@@ -77,18 +77,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override val supportsAutoMixCanvas: Boolean get() = true
 
-    /** Las texturas del tocadiscos, leidas una vez de assets/themes. */
-    private val texturas = HashMap<String, ImageBitmap?>()
-
-    override fun turntableTexture(name: String): ImageBitmap? = texturas.getOrPut(name) {
-        runCatching {
-            app.assets.open("themes/$name.webp").use { flujo ->
-                val bytes = flujo.readBytes()
-                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-            }
-        }.getOrNull()
-    }
-
 
     override val settings: PlayerSettingsSource = object : PlayerSettingsSource {
         override val animatedCanvas get() = AppSettings.animatedCanvas
@@ -111,6 +99,18 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val lyricsRomaji get() = AppSettings.lyricsRomaji
         override val turntableDeck get() = AppSettings.turntableDeck
+
+        /** Las texturas del tocadiscos, leidas una vez de assets/themes. */
+        private val texturas = HashMap<String, ImageBitmap?>()
+
+        override fun turntableTexture(name: String): ImageBitmap? = texturas.getOrPut(name) {
+            runCatching {
+                app.assets.open("themes/$name.webp").use { flujo ->
+                    val bytes = flujo.readBytes()
+                    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
         override val meteredConnection get() = AppSettings.meteredConnection
         override val streamCeilingOverride get() = AppSettings.streamCeilingOverride
