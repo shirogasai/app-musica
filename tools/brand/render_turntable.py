@@ -138,7 +138,7 @@ def compilar_base():
     ny = -grad_y / norm * bisel * 0.9
     nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
 
-    luz = iluminar(nx, ny, nz, base_madera, brillo=16, especular=0.10, ambiente=0.55)
+    luz = iluminar(nx, ny, nz, base_madera, brillo=16, especular=0.14, ambiente=0.72)
     # El canto: casi negro, apenas mas claro arriba.
     canto = np.array([0.035, 0.026, 0.019], np.float32)
     canto_luz = canto * (0.7 + 0.5 * np.clip((y - (t + 14)) / 60, 0, 1))[..., None]
@@ -246,12 +246,12 @@ def brazo(img, x, y, pivot, needle, radio_tubo, base_r, contrapeso):
     img = img * (1 - alfa[..., None]) + lit * alfa[..., None]
 
     # --- El portacapsula: un bloque, mas ancho, con dos tornillos.
-    hx = nx_ - ux * 78
-    hy = ny_ - uy * 78
+    hx = nx_ - ux * 84
+    hy = ny_ - uy * 84
     db, ladob, tb = seg_dist(x, y, hx, hy, nx_, ny_)
-    alfa_b = (db < 34).astype(np.float32)
+    alfa_b = (db < 38).astype(np.float32)
     # Bisel: la normal se inclina en los bordes del bloque.
-    qb = np.clip(db / 34, 0, 1)
+    qb = np.clip(db / 38, 0, 1)
     nxb = perx * ladob * qb * 0.8
     nyb = pery * ladob * qb * 0.8
     nzb = np.sqrt(np.clip(1 - nxb * nxb - nyb * nyb, 0, 1))
@@ -262,8 +262,8 @@ def brazo(img, x, y, pivot, needle, radio_tubo, base_r, contrapeso):
         sx = hx + (nx_ - hx) * k
         sy = hy + (ny_ - hy) * k
         for l in (1, -1):
-            tx = sx + perx * 19 * l
-            ty = sy + pery * 19 * l
+            tx = sx + perx * 21 * l
+            ty = sy + pery * 21 * l
             dt = np.sqrt((x - tx) ** 2 + (y - ty) ** 2)
             tornillo = smoothstep(7.5, 6.0, dt)
             cabeza = np.array([0.70, 0.72, 0.76], np.float32) * (0.55 + 0.45 * tornillo)[..., None]
@@ -273,8 +273,8 @@ def brazo(img, x, y, pivot, needle, radio_tubo, base_r, contrapeso):
     # --- La capsula: mas angosta, debajo del portacapsula, con la pua.
     c0 = (hx + (nx_ - hx) * 0.30, hy + (ny_ - hy) * 0.30)
     dc, ladoc, _ = seg_dist(x, y, c0[0], c0[1], nx_, ny_)
-    alfa_c = (dc < 17).astype(np.float32)
-    qc = np.clip(dc / 17, 0, 1)
+    alfa_c = (dc < 19).astype(np.float32)
+    qc = np.clip(dc / 19, 0, 1)
     lit_c = iluminar(perx * ladoc * qc * 0.8, pery * ladoc * qc * 0.8,
                      np.sqrt(np.clip(1 - qc * qc, 0, 1)),
                      np.array([0.10, 0.10, 0.115], np.float32), brillo=18, especular=0.4, ambiente=0.35)
@@ -337,8 +337,14 @@ def brazo(img, x, y, pivot, needle, radio_tubo, base_r, contrapeso):
     return img
 
 
-def disco(cx, cy, radio, radio_etiqueta):
-    """El disco solo, con transparencia: surcos, reflejo y etiqueta."""
+def disco(cx, cy, radio, radio_etiqueta, tinte=None, caratula=None):
+    """El disco solo, con transparencia: surcos, reflejo y etiqueta.
+
+    tinte: color de la etiqueta cuando no hay caratula (lo pone el tema).
+    caratula: imagen cuadrada que se imprime en la etiqueta, como un disco
+    con etiqueta de foto. Se le aplica el papel y el grano de impresion, no
+    se pega tal cual.
+    """
     n = int(radio * 2)
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
     x = xx - radio
@@ -388,11 +394,29 @@ def disco(cx, cy, radio, radio_etiqueta):
     papel_m = papel_m / max(papel_m.mean(), 1e-6) * 0.72
     rng2 = np.random.default_rng(23)
     grano_papel = gaussian_filter(rng2.normal(0, 1, (n, n)).astype(np.float32), 0.8)
-    papel_m = papel_m + grano_papel[..., None] * 0.022
-    tinte = np.array([0.52, 0.46, 0.60], np.float32)
-    papel_m = np.clip(papel_m * tinte * 1.35, 0, 1)
+    papel_m = papel_m + grano_papel[..., None] * 0.034
+    # Un pelo de luz de arriba a la izquierda: el papel no es un plano parejo.
+    papel_m = papel_m * (1.0 - 0.055 * (x / rl) - 0.045 * (y / rl))[..., None]
+    tinte = np.array([0.52, 0.46, 0.60] if tinte is None else tinte, np.float32)
+    papel_m = np.clip(papel_m * tinte * 0.96, 0, 1)
+    if caratula is not None:
+        # La portada impresa en el papel: se le multiplica la fibra y se le
+        # suma el grano, para que no se lea una calcomania pegada encima.
+        art_src = caratula if isinstance(caratula, np.ndarray) else np.asarray(caratula.convert('RGB'), np.float32) / 255.0
+        art = muestrear(art_src, u, v)
+        # La tinta manda y el papel solo la mancha: si se multiplica entera, la
+        # portada se lava y parece una calcomania descolorida.
+        fibra = papel_m / max(float(papel_m.mean()), 1e-6)
+        art = np.clip(art * (0.80 + 0.20 * fibra), 0, 1)
+        art = art + grano_papel[..., None] * 0.016
+        # Un pelo de sombra en el borde de la impresion, y el papel a la vista
+        # en el aro de afuera, como en un disco de foto.
+        borde = smoothstep(rl * 0.97, rl * 0.90, r)
+        papel_m = np.clip(papel_m * (1 - borde[..., None]) + art * borde[..., None], 0, 1)
     dentro_et = smoothstep(rl, rl - 1.5, r)
-    sombra_et = smoothstep(rl + 1.0, rl - 2.0, r) * (1 - smoothstep(rl - 7.0, rl - 3.0, r))
+    # El hundimiento de la etiqueta va pegado al borde: si se calcula como
+    # banda ancha se come toda la etiqueta y deja un aro claro en el filo.
+    sombra_et = smoothstep(rl - 9.0, rl - 2.0, r) * (1 - smoothstep(rl, rl + 1.5, r))
     rgb = rgb * (1 - dentro_et[..., None]) + papel_m * dentro_et[..., None]
     rgb = rgb * (1 - sombra_et[..., None] * 0.45)
     # El aro de la etiqueta, que la hace papel pegado y no un manchon.
@@ -423,8 +447,8 @@ def main():
         img, x, y,
         pivot=(838.0, 1706.0),
         needle=(884.0, 1148.0),
-        radio_tubo=13.0,
-        base_r=86.0,
+        radio_tubo=15.5,
+        base_r=88.0,
         contrapeso=110.0,
     )
 
@@ -447,7 +471,7 @@ def main():
     # el negro da el color ya multiplicado.
     negro = np.zeros((H * SS, W * SS, 3), np.float32)
     blanco = np.ones((H * SS, W * SS, 3), np.float32)
-    args = dict(pivot=(838.0, 1706.0), needle=(884.0, 1148.0), radio_tubo=13.0, base_r=86.0, contrapeso=110.0)
+    args = dict(pivot=(838.0, 1706.0), needle=(884.0, 1148.0), radio_tubo=15.5, base_r=88.0, contrapeso=110.0)
     sobre_negro = brazo(negro, x, y, **args)
     sobre_blanco = brazo(blanco, x, y, **args)
     alfa = np.clip(1.0 - (sobre_blanco - sobre_negro).mean(axis=2), 0, 1)
