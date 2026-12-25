@@ -4864,17 +4864,20 @@ fun NowPlayingScreen(
                     val turntableOn by PlayerSettings.turntableDeck.collectAsStateWithLifecycle()
                     if (turntableOn) {
                         TurntableDeck(
+                            // El marco de la foto: el disco entero y la aguja
+                            // apoyada. La app no recorta nada mas, para que lo
+                            // que se ve sea exactamente lo que se aprobo.
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
-                                .aspectRatio(1080f / 520f),
-                            // 33 vueltas y un tercio por minuto: una vuelta cada
-                            // 1.8 s. Cuando esta en pausa, el disco se queda quieto.
-                            spin = (position.positionMs % 1800L).toFloat() / 1800f,
-                            crateFront = 0,
-                            // La madera y el metal salen del APK, no de un
-                            // degradado: es lo que hace que se vea material.
-                            texture = { nombre -> PlayerSettings.turntableTexture(nombre) },
+                                .aspectRatio(Tocadiscos.MARCO_ASPECTO),
+                            // Gira solo mientras suena: al pausar frena, y sin
+                            // nada cargado es un plato apagado.
+                            playing = isPlaying,
+                            hayPista = song != null,
+                            // Las cinco piezas salen del APK: son su foto, no
+                            // un dibujo. Sin ellas, figuras como antes.
+                            layer = { nombre -> PlayerSettings.turntableLayer(nombre) },
                         )
                     }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled

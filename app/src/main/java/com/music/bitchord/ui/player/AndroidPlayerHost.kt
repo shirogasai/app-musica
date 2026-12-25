@@ -111,6 +111,17 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
                 }
             }.getOrNull()
         }
+        /** Las capas de la foto del tocadiscos, leidas una vez de assets/turntable. */
+        private val capas = HashMap<String, ImageBitmap?>()
+
+        override fun turntableLayer(name: String): ImageBitmap? = capas.getOrPut(name) {
+            runCatching {
+                app.assets.open("turntable/$name.webp").use { flujo ->
+                    val bytes = flujo.readBytes()
+                    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
         override val meteredConnection get() = AppSettings.meteredConnection
         override val streamCeilingOverride get() = AppSettings.streamCeilingOverride

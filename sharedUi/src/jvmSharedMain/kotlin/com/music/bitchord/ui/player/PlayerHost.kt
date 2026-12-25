@@ -319,6 +319,15 @@ interface PlayerSettingsSource {
      * planos, que es como estaba antes.
      */
     fun turntableTexture(name: String): ImageBitmap? = null
+
+    /**
+     * Una capa del tocadiscos por nombre (base, disco, luz, brazo, sombra).
+     *
+     * Son las piezas de la foto del usuario ya recortadas al marco de la
+     * pantalla. Null cuando la plataforma no las trae: ahi el tocadiscos se
+     * dibuja con figuras, que es como estaba antes de la foto.
+     */
+    fun turntableLayer(name: String): ImageBitmap? = null
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
     val meteredConnection: StateFlow<Boolean?>
     /** A temporary cap over both ceilings, null when none applies — the watch's, on the phone. */
