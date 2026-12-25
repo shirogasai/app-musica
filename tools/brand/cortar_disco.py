@@ -58,7 +58,10 @@ Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(OUT + '/disco.png')
 # --- La luz, como capa aparte que NO gira: un degradado radial por angulo.
 luz_img = np.repeat(luz[None, :], LADO, axis=0)[np.arange(LADO)[:, None], bins]
 luz_rgb = np.dstack([luz_img, luz_img, luz_img, np.full_like(luz_img, 1.0)])
-# Fuera del vinilo no se aplica.
-luz_rgb[..., 3] = np.clip((0.99 - r) / 0.01, 0, 1)
+# La luz va SOLO sobre el anillo de vinilo: ni sobre la etiqueta ni sobre el
+# pin. Si se aplica ahi, la division deja estrías radiales, y con una portada
+# encima esas estrías cortarian la imagen.
+dentro_vinilo = np.clip((r - (radio_etiqueta + 0.035)) / 0.02, 0, 1)
+luz_rgb[..., 3] = dentro_vinilo * np.clip((0.99 - r) / 0.01, 0, 1)
 Image.fromarray((np.clip(luz_rgb, 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT + '/luz.png')
 print('disco y luz listos; aplastamiento %.3f  R %.1f' % (min(A, B) / max(A, B), R))
