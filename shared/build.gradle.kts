@@ -45,6 +45,9 @@ kotlin {
                 // is compile-only because the phone ships a trimmed jar of it.
                 api("com.github.MetrolistGroup.innertubex:innertubex:v0.14.0")
                 compileOnly("com.github.TeamNewPipe:NewPipeExtractor:v0.26.3")
+                // Hangul a romaji, MIT, 49 KB. Vive aca porque la pantalla de
+                // letra (sharedUi) la usa, y sharedUi no ve el modulo app.
+                api("net.crizin:korean-romanizer:2.0.1")
             }
         }
         androidMain.get().dependsOn(jvmSharedMain)
