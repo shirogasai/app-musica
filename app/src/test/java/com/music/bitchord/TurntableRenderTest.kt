@@ -40,6 +40,17 @@ class TurntableRenderTest {
                     .append(",\"r\":").append(figure.radius)
                     .append(",\"sw\":").append(figure.width).append('}')
 
+                is Turntable.Figure.Glow -> sb.append("{\"t\":\"glow\",\"c\":")
+                    .append(figure.color)
+                    .append(",\"cx\":").append(figure.cx).append(",\"cy\":").append(figure.cy)
+                    .append(",\"r\":").append(figure.radius).append('}')
+
+                is Turntable.Figure.Plate -> sb.append("{\"t\":\"rrect\",\"c\":")
+                    .append(figure.color)
+                    .append(",\"l\":").append(figure.left).append(",\"t0\":").append(figure.top)
+                    .append(",\"r\":").append(figure.right).append(",\"b\":").append(figure.bottom)
+                    .append(",\"rad\":").append(figure.corner).append('}')
+
                 is Turntable.Figure.Dot -> sb.append("{\"t\":\"circle\",\"c\":")
                     .append(figure.color)
                     .append(",\"cx\":").append(figure.cx).append(",\"cy\":").append(figure.cy)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,6 +43,26 @@ fun TurntableDeck(
                     color = Color(figure.color),
                     radius = figure.radius,
                     center = Offset(figure.cx, figure.cy),
+                )
+
+                is Turntable.Figure.Glow -> drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(figure.color), Color.Transparent),
+                        center = Offset(figure.cx, figure.cy),
+                        radius = figure.radius,
+                    ),
+                    radius = figure.radius,
+                    center = Offset(figure.cx, figure.cy),
+                )
+
+                is Turntable.Figure.Plate -> drawRoundRect(
+                    color = Color(figure.color),
+                    topLeft = Offset(figure.left, figure.top),
+                    size = androidx.compose.ui.geometry.Size(
+                        figure.right - figure.left,
+                        figure.bottom - figure.top,
+                    ),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(figure.corner, figure.corner),
                 )
 
                 is Turntable.Figure.Ring -> drawCircle(

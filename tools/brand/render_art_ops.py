@@ -92,6 +92,14 @@ def draw_ops(data, scale=1.0):
                 rgba(op["to"]),
             )
             img = Image.alpha_composite(img, layer)
+        elif kind == "rrect":
+            layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            ImageDraw.Draw(layer).rounded_rectangle(
+                [op["l"] * scale, op["t0"] * scale, op["r"] * scale, op["b"] * scale],
+                radius=op.get("rad", 0) * scale,
+                fill=rgba(op["c"]),
+            )
+            img = Image.alpha_composite(img, layer)
         elif kind == "glow":
             img = Image.alpha_composite(
                 img,
