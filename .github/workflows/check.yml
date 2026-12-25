@@ -84,7 +84,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: theme-art-renders
-          path: app/build/reports/theme-art/*.png
+          path: app/build/reports/theme-art/*.json
           if-no-files-found: warn
 
       # Ademas del artefacto, los PNG van a la rama `renders`: asi se pueden
@@ -95,7 +95,7 @@ jobs:
           set -euo pipefail
           ls -l app/build/reports/theme-art || true
           rm -rf /tmp/renders && mkdir -p /tmp/renders
-          cp app/build/reports/theme-art/*.png /tmp/renders/ 2>/dev/null || exit 0
+          cp app/build/reports/theme-art/*.json /tmp/renders/ 2>/dev/null || exit 0
           cd /tmp/renders
           git init -q .
           git checkout -q -b renders
