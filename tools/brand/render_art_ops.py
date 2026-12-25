@@ -55,20 +55,26 @@ def linear_gradient(size, p0, p1, c0, c1):
 
 
 def radial(cx, cy, radius, color, size):
-    """Mancha circular que se apaga hacia el borde."""
+    """Mancha circular que se apaga hacia el borde.
+
+    El alfa va en una mascara de la imagen entera: si se pega un recorte con
+    `paste(..., mask)` sobre un lienzo transparente, PIL multiplica tambien el
+    RGB por el alfa y la mancha sale oscura en vez de luminosa.
+    """
     steps = 96
-    mask = Image.new("L", (steps * 2, steps * 2), 0)
-    mpx = mask.load()
+    chico = Image.new("L", (steps * 2, steps * 2), 0)
+    mpx = chico.load()
     for y in range(steps * 2):
         for x in range(steps * 2):
             d = math.hypot(x - steps, y - steps) / steps
             if d <= 1.0:
                 mpx[x, y] = int(color[3] * (1.0 - d) ** 0.9)
-    mask = mask.resize((int(radius * 2), int(radius * 2)), Image.BICUBIC)
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    blob = Image.new("RGBA", (int(radius * 2), int(radius * 2)), color[:3] + (255,))
-    layer.paste(blob, (int(cx - radius), int(cy - radius)), mask)
-    return layer
+    lado = max(2, int(radius * 2))
+    mascara = Image.new("L", size, 0)
+    mascara.paste(chico.resize((lado, lado), Image.BICUBIC), (int(cx - radius), int(cy - radius)))
+    capa = Image.new("RGBA", size, color[:3] + (0,))
+    capa.putalpha(mascara)
+    return capa
 
 
 def draw_ops(data, scale=1.0):
