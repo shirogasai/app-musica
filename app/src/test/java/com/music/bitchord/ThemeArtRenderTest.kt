@@ -73,6 +73,11 @@ class ThemeArtRenderTest {
                     .append(",\"rot\":").append(op.rotationDeg)
                     .append(",\"sw\":").append(op.strokeWidth).append('}')
 
+                is ArtOp.Line -> sb.append("{\"t\":\"line\",\"c\":").append(op.color)
+                    .append(",\"x0\":").append(op.x0).append(",\"y0\":").append(op.y0)
+                    .append(",\"x1\":").append(op.x1).append(",\"y1\":").append(op.y1)
+                    .append(",\"sw\":").append(op.width).append('}')
+
                 is ArtOp.StrokeRect -> sb.append("{\"t\":\"rect\",\"c\":").append(op.color)
                     .append(",\"l\":").append(op.left).append(",\"t0\":").append(op.top)
                     .append(",\"r\":").append(op.right).append(",\"b\":").append(op.bottom)
