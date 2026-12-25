@@ -1,12 +1,13 @@
 package com.music.bitchord.ui.player
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -22,13 +23,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlinx.coroutines.delay
-import kotlin.math.PI
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
  * La geometria del tocadiscos, en pixeles de la foto del usuario.
@@ -60,9 +57,6 @@ object Tocadiscos {
     /** El pivote del brazo, abajo a la derecha, fuera del marco. */
     const val PIVOTE_X = 588f
     const val PIVOTE_Y = 821f
-
-    /** Cuanto se aparta el brazo del disco cuando esta en su descanso. */
-    const val BRAZO_REPOSO = 8f
 
     /**
      * 33 vueltas y un tercio por minuto: una vuelta cada 1800 ms, o sea
@@ -132,24 +126,16 @@ fun TurntableDeck(
         }
     }
 
-    // El brazo. Baja al surco cuando empieza la musica y se levanta cuando
-    // termina: no salta, se toma casi un segundo en cada viaje.
-    val anguloBrazo = remember { Animatable(Tocadiscos.BRAZO_REPOSO) }
-    LaunchedEffect(girando) {
-        if (girando) {
-            anguloBrazo.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(950, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
-            )
-        } else {
-            // Primero frena el disco; el brazo se levanta despues.
-            delay(180)
-            anguloBrazo.animateTo(
-                targetValue = Tocadiscos.BRAZO_REPOSO,
-                animationSpec = tween(850, easing = CubicBezierEasing(0.45f, 0f, 0.3f, 1f)),
-            )
-        }
-    }
+    // El brazo NO gira. El recorte lo corta en el borde de abajo, asi que
+    // cualquier angulo que no sea el de la foto deja a la vista el canto del
+    // tubo cortado, y se lee como una pieza suelta. Lo que se mueve es el
+    // disco; el brazo aparece y desaparece con un fundido corto, que es lo
+    // unico que este encuadre admite sin mentir.
+    val presenciaBrazo by animateFloatAsState(
+        targetValue = if (girando) 1f else 0f,
+        animationSpec = tween(420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
+        label = "presenciaBrazo",
+    )
 
     if (mueble == null || disco == null) {
         DeckDibujado(
@@ -196,24 +182,15 @@ fun TurntableDeck(
                 )
             }
 
-            // 3) El brazo y su sombra. Mientras viaja, la sombra se corre y se
-            //    aclara: es la unica forma de que un brazo pintado en una foto
-            //    se lea levantado.
-            val angulo = anguloBrazo.value
-            val despegue = sin(PI * (angulo / Tocadiscos.BRAZO_REPOSO).toDouble())
-                .toFloat()
-                .coerceIn(0f, 1f)
-            val pivote = Offset(Tocadiscos.PIVOTE_X * escala, Tocadiscos.PIVOTE_Y * escala)
-            if (sombra != null) {
-                rotate(angulo, pivot = pivote) {
-                    translate(left = despegue * 7f * escala, top = despegue * 13f * escala) {
-                        capa(sombra, escala, ancho, alto, alfa = 1f - 0.35f * despegue)
-                    }
+            // 3) El brazo, en la posicion en la que lo dejo la foto, y su
+            //    sombra debajo. Apagado no se dibuja: sin nada sonando, lo que
+            //    se ve es el mueble con el plato quieto.
+            if (presenciaBrazo > 0.001f) {
+                if (sombra != null) {
+                    capa(sombra, escala, ancho, alto, alfa = presenciaBrazo)
                 }
-            }
-            if (brazo != null) {
-                rotate(angulo, pivot = pivote) {
-                    capa(brazo, escala, ancho, alto)
+                if (brazo != null) {
+                    capa(brazo, escala, ancho, alto, alfa = presenciaBrazo)
                 }
             }
         }
