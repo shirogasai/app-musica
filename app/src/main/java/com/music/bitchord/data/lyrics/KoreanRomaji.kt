@@ -1,5 +1,6 @@
 package com.music.bitchord.data.lyrics
 
+import net.crizin.KoreanCharacter
 import net.crizin.KoreanRomanizer
 
 /**
@@ -32,8 +33,8 @@ object KoreanRomaji {
      */
     fun convert(
         text: String,
-        assimilation: KoreanRomanizer.ConsonantAssimilation =
-            KoreanRomanizer.ConsonantAssimilation.Regressive,
+        assimilation: KoreanCharacter.ConsonantAssimilation =
+            KoreanCharacter.ConsonantAssimilation.Regressive,
     ): String {
         if (!hasHangul(text)) return text
         return try {
