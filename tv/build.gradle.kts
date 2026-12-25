@@ -309,6 +309,10 @@ dependencies {
     implementation(project(":shared"))
     implementation(project(":sharedUi"))
 
+    // El modulo de TV compila las fuentes de app/ (ver srcDir mas abajo), asi que
+    // necesita la misma libreria de romaji coreano que la app.
+    implementation("net.crizin:korean-romanizer:2.0.1")
+
     // ---- Compose (Material 3) ----
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)

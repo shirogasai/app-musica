@@ -86,7 +86,7 @@ object KanaRomaji {
         var i = 0
         var lastVowel: Char? = null
         var pendingDouble = false
-        while (i < chars.length) {
+        while (i < chars.size) {
             val raw = chars[i]
             val c = toHiragana(raw)
             // っ: la consonante de la silaba siguiente se dobla.
@@ -110,7 +110,7 @@ object KanaRomaji {
             // Digrafo: dos kana que suenan como una silaba.
             var romaji: String? = null
             var consumed = 1
-            if (i + 1 < chars.length) {
+            if (i + 1 < chars.size) {
                 val pair = buildString { append(c); append(toHiragana(chars[i + 1])) }
                 romaji = digraphs[pair]
                 if (romaji != null) consumed = 2
@@ -129,7 +129,7 @@ object KanaRomaji {
             }
             // ん antes de vocal o de y necesita apostrofo: shin'you, no shinyou.
             if (romaji == "n") {
-                val next = if (i + consumed < chars.length) toHiragana(chars[i + consumed]) else null
+                val next = if (i + consumed < chars.size) toHiragana(chars[i + consumed]) else null
                 val nextRomajiStart = next?.let { n ->
                     if (n == 'や' || n == 'ゆ' || n == 'よ') 'y'
                     else singles[n]?.firstOrNull()
