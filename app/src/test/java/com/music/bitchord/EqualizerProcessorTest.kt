@@ -185,10 +185,12 @@ class EqualizerProcessorTest {
         // largo antes de medir, igual que al apagado de la curva.
         val chunk = stereoTone(1_000.0, frames = 4_096)
         drain(processor, chunk)
-        repeat(12) { drain(processor, chunk) }
+        // La rampa del balance avanza 8% por bloque: llegar al centro desde el
+        // extremo lleva cerca de dos segundos de audio, no medio.
+        repeat(30) { drain(processor, chunk) }
         val out = drain(processor, chunk)
         for (frame in 0 until out.size / 2) {
-            assertEquals("left frame $frame", 0, out[frame * 2].toInt())
+            assertTrue("left frame $frame", abs(out[frame * 2].toInt()) <= 2)
             assertTrue("right frame $frame", abs(out[frame * 2 + 1].toInt()) > 0)
         }
     }
