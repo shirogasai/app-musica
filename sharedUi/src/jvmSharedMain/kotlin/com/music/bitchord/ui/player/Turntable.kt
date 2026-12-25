@@ -101,11 +101,21 @@ object Turntable {
             val lift = if (i == front) sleeveH * 0.06f else 0f
             val x = baseX + i * step
             val y = baseY - lift
-            val tilt = (-7f + i * 2.4f) * PI.toFloat() / 180f
+            val tilt = (-4f + i * 1.6f) * PI.toFloat() / 180f
             val alpha = if (i == front) 0.22f else 0.09f + 0.018f * (CRATE_SIZE - i)
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, tilt),
                 color = withAlpha(0xFFFFFFFF.toInt(), alpha),
+            )
+            // El lomo de la funda: una linea en el borde izquierdo, que es lo
+            // que hace que se lean seis y no una mancha.
+            out += Figure.Bar(
+                x0 = x + sleeveW * 0.04f,
+                y0 = y - sleeveH * 0.06f,
+                x1 = x + sleeveW * 0.04f,
+                y1 = y - sleeveH * 0.94f,
+                width = maxOf(1f, radius * 0.010f),
+                color = withAlpha(0xFFFFFFFF.toInt(), alpha + 0.10f),
             )
             // La boca de la funda: una linea clara arriba, para que se lea
             // como seis y no como una mancha.
@@ -171,12 +181,12 @@ object Turntable {
         // Una sola raya de luz: es lo unico que deja ver que el disco gira.
         val a = (spin * 360f) * PI.toFloat() / 180f
         out += Figure.Bar(
-            x0 = cx + cos(a) * radius * 0.44f,
-            y0 = cy + sin(a) * radius * 0.44f,
-            x1 = cx + cos(a) * radius * 0.94f,
-            y1 = cy + sin(a) * radius * 0.94f,
-            width = maxOf(1f, radius * 0.012f),
-            color = 0x2EFFFFFF,
+            x0 = cx + cos(a) * radius * 0.52f,
+            y0 = cy + sin(a) * radius * 0.52f,
+            x1 = cx + cos(a) * radius * 0.90f,
+            y1 = cy + sin(a) * radius * 0.90f,
+            width = maxOf(1f, radius * 0.010f),
+            color = 0x1FFFFFFF,
         )
     }
 
@@ -202,8 +212,8 @@ object Turntable {
         radius: Float,
         out: MutableList<Figure>,
     ) {
-        val pivotX = width * 0.905f
-        val pivotY = height * 0.14f
+        val pivotX = width * 0.875f
+        val pivotY = height * 0.19f
         // La pua se calcula sobre el disco, no al reves: asi cae siempre sobre
         // el surco de afuera, sea cual sea el tamano de la caja. El brazo es la
         // recta que va del pivote a ese punto.
