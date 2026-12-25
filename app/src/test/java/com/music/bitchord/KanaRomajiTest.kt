@@ -49,7 +49,8 @@ class KanaRomajiTest {
     fun lo_que_no_es_kana_queda_igual() {
         assertEquals("Tokyo 2026", KanaRomaji.convert("Tokyo 2026"))
         assertEquals("さくら、さくら", KanaRomaji.convert("さくら、さくら"))
-        // El kanji no se toca: leerlo necesita diccionario y esta version no lo trae.
-        assertEquals("東京はとうきょう", KanaRomaji.convert("東京はとうきょう"))
+        // El kanji no se toca (leerlo necesita diccionario y esta version no lo
+        // trae), pero el kana que lo rodea si se translitera.
+        assertEquals("東京hatoukyou", KanaRomaji.convert("東京はとうきょう"))
     }
 }
