@@ -216,13 +216,13 @@ def style_sakura(img, c, t):
     img = Image.alpha_composite(img, pat)
     d = ImageDraw.Draw(img)
 
-    # rama y flores: arriba a la derecha, una sola, bien dibujada
-    d.arc([W - 420, -120, W + 120, 330], 100, 250, fill=ink, width=7)
-    flower(d, W - 150, 190, 78, (*accent[:3], 235), (*paper[:3], 255), outline=ink, width=4)
-    flower(d, W - 300, 120, 52, (*paper[:3], 255), (*accent[:3], 255), outline=ink, width=3)
-    flower(d, W - 250, 300, 38, (*accent[:3], 200), None, outline=ink, width=3)
-    # una flor grande abajo a la izquierda, en linea y sin estorbar al pie
-    flower(d, 120, H - 470, 96, None, None, outline=(*accent[:3], 120), width=4)
+    # rama y flores: solo en la banda de la derecha, por encima de la linea
+    d.arc([W - 400, -70, W + 60, 190], 110, 240, fill=ink, width=6)
+    flower(d, W - 128, 92, 44, (*accent[:3], 235), (*paper[:3], 255), outline=ink, width=4)
+    flower(d, W - 246, 62, 30, (*paper[:3], 255), (*accent[:3], 255), outline=ink, width=3)
+    flower(d, W - 196, 138, 21, (*accent[:3], 210), None, outline=ink, width=2)
+    # una flor grande en el rincon inferior derecho, en linea y sin estorbar
+    flower(d, W - 150, H - 250, 82, None, None, outline=(*accent[:3], 120), width=4)
 
     # marco y cabecera
     d.rectangle([26, 26, W - 26, H - 26], outline=ink, width=3)
@@ -268,8 +268,7 @@ def style_sakura(img, c, t):
     d.polygon([(150, cy - 30), (150, cy + 30), (104, cy)], fill=ink)
     d.polygon([(W - 150, cy - 30), (W - 150, cy + 30), (W - 104, cy)], fill=ink)
     d.ellipse([W // 2 - 84, cy - 84, W // 2 + 84, cy + 84], fill=ink)
-    d.ellipse([W // 2 - 66, cy - 66, W // 2 + 66, cy + 66], outline=accent, width=6)
-    d.polygon([(W // 2 - 24, cy - 40), (W // 2 - 24, cy + 40), (W // 2 + 42, cy)], fill=accent)
+    d.polygon([(W // 2 - 30, cy - 44), (W // 2 - 30, cy + 44), (W // 2 + 50, cy)], fill=accent)
 
     # chips risograph, con el ancho medido de verdad
     chy = cy + 176
@@ -307,8 +306,8 @@ def style_nocturno(img, c, t):
 
     # marco de marquesina con sus bombillas
     d.rectangle([26, 26, W - 26, H - 26], outline=(*accent[:3], 150), width=3)
-    for i in range(int((H - 120) / 34)):
-        y = 60 + i * 34
+    for i in range(int((H - 240) / 34)):
+        y = 110 + i * 34
         d.ellipse([46, y, 56, y + 10], fill=(*hot[:3], 170))
 
     f_label = font("dejavu/DejaVuSans-Bold.ttf", 26)
