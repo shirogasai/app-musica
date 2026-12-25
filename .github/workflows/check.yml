@@ -74,6 +74,16 @@ jobs:
           name: bitchord-dev-debug
           path: app/build/outputs/apk/dev/debug/*.apk
 
+      # El arte de los temas, dibujado con la misma geometria que usa la app:
+      # asi se mira el resultado sin instalar nada.
+      - name: Upload theme art renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-art-renders
+          path: app/build/reports/theme-art/*.png
+          if-no-files-found: warn
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
