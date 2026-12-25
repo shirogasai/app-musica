@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "cumbia-cromada",
+  "name": "Cumbia Cromada",
+  "author": "Shiro",
+  "description": "Cartel de verbena: amarillo cromo, rojo carmin y negro.",
+  "dark": true,
+  "colors": {
+    "primary": "#FFC300",
+    "onPrimary": "#1A1200",
+    "primaryContainer": "#5A3D00",
+    "onPrimaryContainer": "#FFE9A8",
+    "secondary": "#E4002B",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#6B0012",
+    "onSecondaryContainer": "#FFD6DC",
+    "tertiary": "#F5E6C8",
+    "onTertiary": "#1A1712",
+    "background": "#0A0A0A",
+    "onBackground": "#F5E6C8",
+    "surface": "#121212",
+    "onSurface": "#F5E6C8",
+    "surfaceVariant": "#1E1A14",
+    "onSurfaceVariant": "#C9B98F",
+    "surfaceContainer": "#151310",
+    "surfaceContainerHigh": "#1B1814",
+    "surfaceContainerHighest": "#221E18",
+    "surfaceContainerLow": "#0E0C0A",
+    "surfaceContainerLowest": "#000000",
+    "surfaceBright": "#332C1E",
+    "surfaceDim": "#0C0A08",
+    "outline": "#3D3423",
+    "outlineVariant": "#2A2418",
+    "inverseSurface": "#F5E6C8",
+    "inverseOnSurface": "#1A1712",
+    "inversePrimary": "#7A5C00",
+    "error": "#FFB4AB",
+    "onError": "#690005"
+  },
+  "shapes": {
+    "small": 4,
+    "medium": 8,
+    "large": 14
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 1.02
+  }
+}

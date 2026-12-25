@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "sakura-brutal",
+  "name": "Sakura Brutal",
+  "author": "Shiro",
+  "description": "Rosa pastel con bloques negros y esquinas rectas.",
+  "dark": false,
+  "colors": {
+    "primary": "#0A0A0A",
+    "onPrimary": "#FFD7E6",
+    "primaryContainer": "#FF2D6F",
+    "onPrimaryContainer": "#FFFFFF",
+    "secondary": "#FF2D6F",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#FFB3CC",
+    "onSecondaryContainer": "#2A0010",
+    "tertiary": "#0A0A0A",
+    "onTertiary": "#FFFFFF",
+    "background": "#FFD7E6",
+    "onBackground": "#0A0A0A",
+    "surface": "#FFE7F0",
+    "onSurface": "#0A0A0A",
+    "surfaceVariant": "#FFC2D8",
+    "onSurfaceVariant": "#4A2030",
+    "surfaceContainer": "#FFE0EC",
+    "surfaceContainerHigh": "#FFDAE7",
+    "surfaceContainerHighest": "#FFD2E2",
+    "surfaceContainerLow": "#FFEDF4",
+    "surfaceContainerLowest": "#FFFFFF",
+    "surfaceBright": "#FFFFFF",
+    "surfaceDim": "#F0C6D6",
+    "outline": "#0A0A0A",
+    "outlineVariant": "#E89BB4",
+    "inverseSurface": "#0A0A0A",
+    "inverseOnSurface": "#FFD7E6",
+    "inversePrimary": "#FF2D6F",
+    "error": "#B3261E",
+    "onError": "#FFFFFF"
+  },
+  "shapes": {
+    "small": 0,
+    "medium": 0,
+    "large": 0
+  },
+  "typography": {
+    "font": "legacy",
+    "scale": 1.0
+  }
+}

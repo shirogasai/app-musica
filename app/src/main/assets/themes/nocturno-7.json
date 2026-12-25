@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "nocturno-7",
+  "name": "Nocturno 7",
+  "author": "Shiro",
+  "description": "Concierto de madrugada: indigo, violeta y un destello rosa.",
+  "dark": true,
+  "colors": {
+    "primary": "#7B4DFF",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#2B1B5A",
+    "onPrimaryContainer": "#E4DBFF",
+    "secondary": "#FF5FA2",
+    "onSecondary": "#3A0018",
+    "secondaryContainer": "#5E0F38",
+    "onSecondaryContainer": "#FFD9E7",
+    "tertiary": "#5CE1E6",
+    "onTertiary": "#00272A",
+    "background": "#0B0714",
+    "onBackground": "#EDE7FF",
+    "surface": "#120C1F",
+    "onSurface": "#EDE7FF",
+    "surfaceVariant": "#1C1530",
+    "onSurfaceVariant": "#B3A6D9",
+    "surfaceContainer": "#150F26",
+    "surfaceContainerHigh": "#1A1330",
+    "surfaceContainerHighest": "#211939",
+    "surfaceContainerLow": "#0E0919",
+    "surfaceContainerLowest": "#05030A",
+    "surfaceBright": "#2E2450",
+    "surfaceDim": "#0A0714",
+    "outline": "#3A2F5C",
+    "outlineVariant": "#291F44",
+    "inverseSurface": "#EDE7FF",
+    "inverseOnSurface": "#1A1330",
+    "inversePrimary": "#9B7BFF",
+    "error": "#FFB4AB",
+    "onError": "#690005"
+  },
+  "shapes": {
+    "small": 14,
+    "medium": 22,
+    "large": 30
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 1.0
+  }
+}

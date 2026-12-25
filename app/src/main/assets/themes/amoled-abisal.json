@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "amoled-abisal",
+  "name": "AMOLED Abisal",
+  "author": "Shiro",
+  "description": "Negro puro y un cian electrico. Nada mas.",
+  "dark": true,
+  "colors": {
+    "primary": "#00E5FF",
+    "onPrimary": "#00161A",
+    "primaryContainer": "#003B44",
+    "onPrimaryContainer": "#9CF3FF",
+    "secondary": "#7C4DFF",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#2A1A5E",
+    "onSecondaryContainer": "#DED3FF",
+    "tertiary": "#9AA7B0",
+    "onTertiary": "#0A0F11",
+    "background": "#000000",
+    "onBackground": "#E8F6F8",
+    "surface": "#000000",
+    "onSurface": "#E8F6F8",
+    "surfaceVariant": "#0E1416",
+    "onSurfaceVariant": "#9AA7B0",
+    "surfaceContainer": "#050809",
+    "surfaceContainerHigh": "#080D0F",
+    "surfaceContainerHighest": "#0C1214",
+    "surfaceContainerLow": "#020404",
+    "surfaceContainerLowest": "#000000",
+    "surfaceBright": "#152023",
+    "surfaceDim": "#000000",
+    "outline": "#1F2A2E",
+    "outlineVariant": "#141C1F",
+    "inverseSurface": "#E8F6F8",
+    "inverseOnSurface": "#0A0F11",
+    "inversePrimary": "#006874",
+    "error": "#FFB4AB",
+    "onError": "#690005"
+  },
+  "shapes": {
+    "small": 10,
+    "medium": 14,
+    "large": 20
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 1.0
+  }
+}
