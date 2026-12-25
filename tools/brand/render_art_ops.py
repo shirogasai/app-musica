@@ -215,6 +215,11 @@ def draw_ops(data, scale=1.0):
                 mascara = Image.new("L", (w, h), 0)
                 ImageDraw.Draw(mascara).ellipse(box, fill=255)
                 if _paste_textured(img, mascara, box, op["tex"]):
+                    # El color va encima de la textura como velo, igual que en
+                    # los rectangulos: es lo que tine la etiqueta.
+                    velo = Image.new("RGBA", (w, h), rgba(op["c"]))
+                    velo.putalpha(mascara.point(lambda v: int(v * (op["c"] >> 24 & 0xFF) / 255)))
+                    img = Image.alpha_composite(img, velo)
                     continue
             layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             d = ImageDraw.Draw(layer)

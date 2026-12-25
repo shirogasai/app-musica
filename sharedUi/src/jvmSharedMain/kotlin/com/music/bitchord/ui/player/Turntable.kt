@@ -28,6 +28,9 @@ object Turntable {
     const val WOOD = "plinth-wood"
     const val METAL = "plinth-metal"
 
+    /** El papel de la etiqueta del centro. */
+    const val LABEL = "label-paper"
+
     /** Los surcos del disco: pocos, porque a tamano de telefono se leen como textura. */
     private const val GROOVES = 26
 
@@ -133,39 +136,49 @@ object Turntable {
      */
     fun vertical(width: Float, height: Float, state: State = State()): List<Figure> {
         if (width <= 0f || height <= 0f) return emptyList()
-        val out = ArrayList<Figure>(220)
+        val out = ArrayList<Figure>(230)
 
         val radius = width * 0.385f
         val cx = width * 0.5f
         val cy = height * 0.335f
 
-        // La base ocupa la pantalla: un canto oscuro abajo (el espesor), la
-        // madera arriba y un filo de luz donde pega la luz.
-        out += Figure.Glow(width * 0.5f, height * 1.04f, width * 0.66f, 0x59000000)
+        // La base es un mueble: la sombra abajo, el canto oscuro (el espesor)
+        // y la tapa de madera un pelo mas arriba, que es lo que le da filo.
+        out += Figure.Glow(width * 0.5f, height * 0.99f, width * 0.62f, 0x73000000)
         out += Figure.Plate(
-            left = width * 0.030f,
-            top = height * 0.022f,
-            right = width * 0.970f,
-            bottom = height * 0.988f,
-            corner = width * 0.078f,
+            left = width * 0.058f,
+            top = height * 0.050f,
+            right = width * 0.942f,
+            bottom = height * 0.962f,
+            corner = width * 0.072f,
             color = 0xFF0A0705.toInt(),
         )
         out += Figure.Plate(
-            left = width * 0.034f,
-            top = height * 0.0155f,
-            right = width * 0.966f,
-            bottom = height * 0.981f,
-            corner = width * 0.074f,
+            left = width * 0.058f,
+            top = height * 0.038f,
+            right = width * 0.942f,
+            bottom = height * 0.950f,
+            corner = width * 0.070f,
             color = 0x0A000000,
             texture = WOOD,
         )
+        // El filo de arriba, donde pega la luz.
         out += Figure.Bar(
-            x0 = width * 0.085f,
-            y0 = height * 0.0245f,
-            x1 = width * 0.915f,
-            y1 = height * 0.0245f,
+            x0 = width * 0.110f,
+            y0 = height * 0.0455f,
+            x1 = width * 0.890f,
+            y1 = height * 0.0455f,
             width = maxOf(1.5f, width * 0.0035f),
-            color = 0x30FFFFFF,
+            color = 0x33FFFFFF,
+        )
+        // La sombra que la tapa le hace al canto.
+        out += Figure.Bar(
+            x0 = width * 0.095f,
+            y0 = height * 0.9440f,
+            x1 = width * 0.905f,
+            y1 = height * 0.9440f,
+            width = maxOf(2f, width * 0.006f),
+            color = 0x4D000000,
         )
 
         platter(cx, cy, radius, out)
@@ -204,40 +217,49 @@ object Turntable {
         val armAngle = atan2(needleY - pivotY, needleX - pivotX)
         val ux = cos(armAngle)
         val uy = sin(armAngle)
+        // La perpendicular, apuntando siempre hacia arriba: de ahi viene la luz.
+        var perX = -uy
+        var perY = ux
+        if (perY > 0f) {
+            perX = -perX
+            perY = -perY
+        }
 
-        // La sombra del brazo sobre la madera: es lo que lo despega de la base.
-        val sombra = radius * 0.034f
+        // La sombra del brazo sobre la madera: una ancha y suave y otra corta.
         out += Figure.Bar(
-            x0 = pivotX + sombra,
-            y0 = pivotY + sombra * 1.5f,
-            x1 = needleX + sombra,
-            y1 = needleY + sombra * 1.5f,
-            width = maxOf(2f, radius * 0.090f),
-            color = 0x33000000,
-        )
-
-        // El contrapeso: un cilindro del otro lado del pivote, con su tapa.
-        val cwLen = baseR * 1.30f
-        out += Figure.Bar(
-            x0 = pivotX - ux * cwLen,
-            y0 = pivotY - uy * cwLen,
-            x1 = pivotX - ux * baseR * 0.35f,
-            y1 = pivotY - uy * baseR * 0.35f,
-            width = maxOf(4f, baseR * 0.34f),
-            color = 0xFF6E747C.toInt(),
+            x0 = pivotX + radius * 0.055f, y0 = pivotY + radius * 0.075f,
+            x1 = needleX + radius * 0.055f, y1 = needleY + radius * 0.075f,
+            width = maxOf(2f, radius * 0.105f), color = 0x26000000,
         )
         out += Figure.Bar(
-            x0 = pivotX - ux * cwLen,
-            y0 = pivotY - uy * cwLen - baseR * 0.10f,
-            x1 = pivotX - ux * baseR * 0.40f,
-            y1 = pivotY - uy * baseR * 0.40f - baseR * 0.10f,
-            width = maxOf(1f, baseR * 0.07f),
-            color = 0x4DFFFFFF,
+            x0 = pivotX + radius * 0.030f, y0 = pivotY + radius * 0.045f,
+            x1 = needleX + radius * 0.030f, y1 = needleY + radius * 0.045f,
+            width = maxOf(2f, radius * 0.062f), color = 0x3D000000,
         )
-        out += Figure.Disc(pivotX - ux * cwLen, pivotY - uy * cwLen, baseR * 0.18f, 0xFF4A4F56.toInt())
 
-        // La base: sombra, plato de apoyo, aro, cubo de cromo y perilla.
-        out += Figure.Glow(pivotX + baseR * 0.10f, pivotY + baseR * 0.44f, baseR * 1.95f, 0x73000000)
+        // El contrapeso: un cilindro detras del pivote, con su tapa y su brillo.
+        val cw0 = baseR * 0.40f
+        val cw1 = baseR * 0.96f
+        out += Figure.Bar(
+            x0 = pivotX - ux * cw0, y0 = pivotY - uy * cw0,
+            x1 = pivotX - ux * cw1, y1 = pivotY - uy * cw1,
+            width = maxOf(4f, baseR * 0.46f), color = 0xFF8B9199.toInt(),
+        )
+        out += Figure.Bar(
+            x0 = pivotX - ux * cw0 + perX * baseR * 0.11f,
+            y0 = pivotY - uy * cw0 + perY * baseR * 0.11f,
+            x1 = pivotX - ux * cw1 + perX * baseR * 0.11f,
+            y1 = pivotY - uy * cw1 + perY * baseR * 0.11f,
+            width = maxOf(1f, baseR * 0.09f), color = 0x66FFFFFF,
+        )
+        out += Figure.Disc(pivotX - ux * cw1, pivotY - uy * cw1, baseR * 0.23f, 0xFF5E646C.toInt())
+        out += Figure.Ring(
+            pivotX - ux * cw1, pivotY - uy * cw1, baseR * 0.23f,
+            0x33FFFFFF, maxOf(1f, baseR * 0.05f),
+        )
+
+        // La base del pivote: sombra, plato, aro, cubo de cromo y perilla.
+        out += Figure.Glow(pivotX + baseR * 0.16f, pivotY + baseR * 0.52f, baseR * 2.05f, 0x8C000000.toInt())
         out += Figure.Disc(pivotX, pivotY, baseR, 0xFF14151A.toInt())
         out += Figure.Ring(pivotX, pivotY, baseR * 0.96f, 0x38FFFFFF, maxOf(1.5f, baseR * 0.055f))
         out += Figure.Disc(pivotX, pivotY, baseR * 0.70f, 0xFF9AA0A8.toInt())
@@ -245,55 +267,59 @@ object Turntable {
         out += Figure.Disc(pivotX, pivotY, baseR * 0.50f, 0xFFDDE2E8.toInt())
         out += Figure.Disc(pivotX, pivotY, baseR * 0.16f, 0xFF6A7078.toInt())
         out += Figure.Dot(pivotX - baseR * 0.16f, pivotY - baseR * 0.20f, baseR * 0.11f, 0xB3FFFFFF.toInt())
-        // La palanca de cue, abajo a la izquierda de la base.
+        // La palanca de cue, pegada a la base.
         out += Figure.Bar(
-            x0 = pivotX - baseR * 0.62f,
-            y0 = pivotY + baseR * 0.86f,
-            x1 = pivotX - baseR * 0.16f,
-            y1 = pivotY + baseR * 0.70f,
-            width = maxOf(2f, baseR * 0.13f),
-            color = 0xFF8A9098.toInt(),
+            x0 = pivotX - baseR * 0.62f, y0 = pivotY + baseR * 0.86f,
+            x1 = pivotX - baseR * 0.16f, y1 = pivotY + baseR * 0.70f,
+            width = maxOf(2f, baseR * 0.13f), color = 0xFF8A9098.toInt(),
         )
 
-        // El tubo: canto oscuro, cuerpo de cromo y una linea de luz arriba.
+        // El tubo: canto oscuro, cuerpo de cromo y su linea de luz. Asi tiene
+        // volumen; de una sola linea se lee como un palo.
         val headLength = width * 0.072f
         val headX = needleX - ux * headLength
         val headY = needleY - uy * headLength
         out += Figure.Bar(
-            x0 = pivotX, y0 = pivotY + radius * 0.012f,
-            x1 = headX, y1 = headY + radius * 0.012f,
-            width = maxOf(3f, radius * 0.056f),
-            color = 0xA63A3E45.toInt(),
+            x0 = pivotX - perX * radius * 0.016f, y0 = pivotY - perY * radius * 0.016f,
+            x1 = headX - perX * radius * 0.016f, y1 = headY - perY * radius * 0.016f,
+            width = maxOf(3f, radius * 0.074f), color = 0x99000000.toInt(),
         )
         out += Figure.Bar(
-            x0 = pivotX, y0 = pivotY,
-            x1 = headX, y1 = headY,
-            width = maxOf(2f, radius * 0.042f),
-            color = 0xFFC6CCD4.toInt(),
+            x0 = pivotX, y0 = pivotY, x1 = headX, y1 = headY,
+            width = maxOf(2f, radius * 0.058f), color = 0xFFAEB5BE.toInt(),
         )
         out += Figure.Bar(
-            x0 = pivotX, y0 = pivotY - radius * 0.010f,
-            x1 = headX, y1 = headY - radius * 0.010f,
-            width = maxOf(1f, radius * 0.012f),
-            color = 0xB3FFFFFF.toInt(),
+            x0 = pivotX + perX * radius * 0.015f, y0 = pivotY + perY * radius * 0.015f,
+            x1 = headX + perX * radius * 0.015f, y1 = headY + perY * radius * 0.015f,
+            width = maxOf(1f, radius * 0.018f), color = 0xCCFFFFFF.toInt(),
         )
-        // El cabezal: la capsula, mas gruesa y oscura, y la union con el tubo.
-        out += Figure.Disc(headX, headY, radius * 0.038f, 0xFFC7CDD5.toInt())
+        // La union del tubo con el portacapsula.
+        out += Figure.Disc(headX, headY, radius * 0.042f, 0xFFC7CDD5.toInt())
+        // El portacapsula: mas ancho que el tubo y con dos tornillos.
         out += Figure.Bar(
-            x0 = headX, y0 = headY,
+            x0 = headX, y0 = headY, x1 = needleX, y1 = needleY,
+            width = maxOf(4f, radius * 0.125f), color = 0xFF2A2C31.toInt(),
+        )
+        for (k in floatArrayOf(0.30f, 0.62f)) {
+            val sx = headX + (needleX - headX) * k
+            val sy = headY + (needleY - headY) * k
+            for (lado in floatArrayOf(1f, -1f)) {
+                out += Figure.Dot(
+                    sx + perX * radius * 0.032f * lado,
+                    sy + perY * radius * 0.032f * lado,
+                    radius * 0.015f,
+                    0xFFB9BFC7.toInt(),
+                )
+            }
+        }
+        // La capsula: un bloque mas angosto abajo del portacapsula, con la pua.
+        out += Figure.Bar(
+            x0 = headX + (needleX - headX) * 0.42f, y0 = headY + (needleY - headY) * 0.42f,
             x1 = needleX, y1 = needleY,
-            width = maxOf(4f, radius * 0.098f),
-            color = 0xFF1B1C21.toInt(),
+            width = maxOf(3f, radius * 0.075f), color = 0xFF17181C.toInt(),
         )
-        out += Figure.Bar(
-            x0 = headX, y0 = headY,
-            x1 = needleX, y1 = needleY,
-            width = maxOf(2f, radius * 0.032f),
-            color = 0x59454A52,
-        )
-        // La pua, apoyada en el surco, con su sombra minima.
         out += Figure.Dot(needleX + radius * 0.008f, needleY + radius * 0.012f, radius * 0.020f, 0x66000000)
-        out += Figure.Dot(needleX, needleY, radius * 0.016f, 0xFFF2F4F7.toInt())
+        out += Figure.Dot(needleX, needleY, radius * 0.014f, 0xFFF2F4F7.toInt())
     }
 
     /**
@@ -301,8 +327,8 @@ object Turntable {
      * los pone la app encima; aca van solo las marcas que marcan el ritmo.
      */
     private fun buttonBar(width: Float, height: Float, radius: Float, out: MutableList<Figure>) {
-        val top = height * 0.898f
-        val bottom = height * 0.958f
+        val top = height * 0.858f
+        val bottom = height * 0.920f
         val left = width * 0.052f
         val right = width * 0.948f
         val alto = bottom - top
@@ -467,7 +493,10 @@ object Turntable {
      * cierra y la sombra que lo apoya sobre la madera.
      */
     private fun platter(cx: Float, cy: Float, radius: Float, out: MutableList<Figure>) {
-        out += Figure.Glow(cx, cy + radius * 0.09f, radius * 1.22f, 0x59000000)
+        // Dos sombras: una ancha y corrida, que es la que se ve sobre la
+        // madera, y otra pegada al filo, que es el contacto.
+        out += Figure.Glow(cx + radius * 0.03f, cy + radius * 0.16f, radius * 1.30f, 0x8C000000.toInt())
+        out += Figure.Glow(cx, cy + radius * 0.055f, radius * 1.06f, 0x66000000)
         out += Figure.Disc(cx, cy, radius * 1.048f, 0x14000000, texture = METAL)
         // La banda oscura donde van los puntos.
         out += Figure.Ring(cx, cy, radius * 1.012f, 0xA6121316.toInt(), maxOf(2f, radius * 0.062f))
@@ -507,11 +536,14 @@ object Turntable {
         val r = radius * 0.34f
         // El hundimiento donde entra la etiqueta, para que no sea un sticker.
         out += Figure.Disc(cx, cy, r * 1.03f, 0x40000000)
-        out += Figure.Disc(cx, cy, r, 0xFF3B2D57.toInt())
+        // Papel tenido: la textura manda y el violeta va encima como velo, asi
+        // no queda un circulo de color plano. El velo es lo que el tema puede
+        // cambiar sin tocar la textura.
+        out += Figure.Disc(cx, cy, r, 0xC74A3F63.toInt(), texture = LABEL)
         for (i in 1..5) {
-            out += Figure.Ring(cx, cy, r * (0.30f + 0.66f * i / 5f), 0x16FFFFFF, maxOf(0.7f, radius * 0.005f))
+            out += Figure.Ring(cx, cy, r * (0.30f + 0.66f * i / 5f), 0x12FFFFFF, maxOf(0.7f, radius * 0.005f))
         }
-        out += Figure.Ring(cx, cy, r, 0x33FFFFFF, maxOf(1f, radius * 0.008f))
+        out += Figure.Ring(cx, cy, r, 0x2EFFFFFF, maxOf(1f, radius * 0.008f))
         // El pin del eje: sombra, metal, brillo.
         out += Figure.Dot(cx + r * 0.020f, cy + r * 0.030f, r * 0.115f, 0x66000000)
         out += Figure.Dot(cx, cy, r * 0.090f, 0xFFC6CAD2.toInt())
