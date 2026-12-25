@@ -57,19 +57,21 @@ object Turntable {
 
     /**
      * Las figuras del tocadiscos en una caja de [width] x [height], de atras
-     * hacia adelante: primero la caja, despues el plato, el disco, la etiqueta
-     * y al final el brazo, que va arriba de todo.
+     * hacia adelante: primero la caja de discos, despues el plato, el disco,
+     * la etiqueta y al final el brazo, que va arriba de todo.
      */
     fun figures(width: Float, height: Float, state: State = State()): List<Figure> {
         if (width <= 0f || height <= 0f) return emptyList()
-        val out = ArrayList<Figure>(64)
+        val out = ArrayList<Figure>(72)
 
-        // El plato ocupa la izquierda; la caja se asoma detras, a la derecha.
-        val radius = minOf(height * 0.42f, width * 0.26f)
-        val cx = radius + width * 0.05f
-        val cy = height * 0.54f
+        // El plato ocupa la izquierda; el brazo se apoya desde arriba a la
+        // derecha y la caja de discos queda abajo a la derecha, debajo del
+        // brazo, que pasa por encima sin tocarla.
+        val radius = minOf(height * 0.40f, width * 0.19f)
+        val cx = width * 0.29f
+        val cy = height * 0.50f
 
-        crate(width, height, cx, cy, radius, state, out)
+        crate(width, height, radius, state, out)
         platter(cx, cy, radius, out)
         record(cx, cy, radius * 0.94f, state.spin, out)
         label(cx, cy, radius * 0.94f, out)
@@ -77,43 +79,55 @@ object Turntable {
         return out
     }
 
-    /** La caja: seis fundas paradas, abanicadas, la de adelante un poco mas alta. */
+    /**
+     * La caja: seis fundas paradas y abanicadas, la de adelante mas alta y
+     * entera, las de atras asomando apenas por detras.
+     */
     private fun crate(
         width: Float,
         height: Float,
-        cx: Float,
-        cy: Float,
         radius: Float,
         state: State,
         out: MutableList<Figure>,
     ) {
-        val sleeveW = radius * 0.92f
-        val sleeveH = radius * 1.12f
-        val baseX = cx + radius * 0.72f
-        val baseY = cy + radius * 0.62f
+        val sleeveW = width * 0.115f
+        val sleeveH = sleeveW * 1.36f
+        val baseY = height * 0.90f
+        val baseX = width * 0.615f
+        val step = sleeveW * 0.42f
         val front = state.crateFront.coerceIn(0, CRATE_SIZE - 1)
         for (i in CRATE_SIZE - 1 downTo 0) {
-            val t = if (CRATE_SIZE == 1) 0f else i.toFloat() / (CRATE_SIZE - 1)
-            // Cada funda se corre a la derecha y se inclina un poco mas.
-            val x = baseX + t * sleeveW * 0.62f
-            val y = baseY - (if (i == front) sleeveH * 0.10f else 0f)
-            val tilt = (-6f + t * 12f) * PI.toFloat() / 180f
-            // El de adelante se ve entero; los de atras, un poco mas oscuros.
-            val shade = if (i == front) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-            val alpha = if (i == front) 0.20f else 0.10f + 0.02f * (CRATE_SIZE - i)
+            // La de adelante se dibuja ultima: queda arriba de las otras.
+            val lift = if (i == front) sleeveH * 0.06f else 0f
+            val x = baseX + i * step
+            val y = baseY - lift
+            val tilt = (-7f + i * 2.4f) * PI.toFloat() / 180f
+            val alpha = if (i == front) 0.22f else 0.09f + 0.018f * (CRATE_SIZE - i)
             out += Figure.Sleeve(
                 points = corners(x, y, sleeveW, sleeveH, tilt),
-                color = withAlpha(shade, alpha),
+                color = withAlpha(0xFFFFFFFF.toInt(), alpha),
             )
+            // La boca de la funda: una linea clara arriba, para que se lea
+            // como seis y no como una mancha.
+            if (i == front) {
+                out += Figure.Bar(
+                    x0 = x + sleeveW * 0.12f,
+                    y0 = y - sleeveH * 0.96f,
+                    x1 = x + sleeveW * 0.88f,
+                    y1 = y - sleeveH * 0.96f,
+                    width = maxOf(1f, radius * 0.012f),
+                    color = 0x33FFFFFF,
+                )
+            }
         }
         // La barandilla de la caja, para que las fundas no floten.
         out += Figure.Bar(
-            x0 = baseX - sleeveW * 0.10f,
-            y0 = baseY + sleeveH * 0.02f,
-            x1 = baseX + sleeveW * 0.72f,
-            y1 = baseY + sleeveH * 0.02f,
-            width = maxOf(1f, radius * 0.02f),
-            color = 0x33FFFFFF,
+            x0 = baseX - sleeveW * 0.18f,
+            y0 = baseY + sleeveH * 0.04f,
+            x1 = baseX + (CRATE_SIZE - 1) * step + sleeveW * 1.18f,
+            y1 = baseY + sleeveH * 0.04f,
+            width = maxOf(1.2f, radius * 0.022f),
+            color = 0x2EFFFFFF,
         )
     }
 
@@ -132,16 +146,16 @@ object Turntable {
         return out
     }
 
-    /** El plato: un aro grueso con su sombra, y las marcas de velocidad. */
+    /** El plato: un aro grueso con su sombra, y las marcas de estrobo. */
     private fun platter(cx: Float, cy: Float, radius: Float, out: MutableList<Figure>) {
         out += Figure.Disc(cx, cy + radius * 0.03f, radius, 0x40000000)
-        out += Figure.Ring(cx, cy, radius, 0x38FFFFFF, maxOf(1.5f, radius * 0.035f))
-        for (i in 0 until 4) {
-            val a = (-135f + i * 45f) * PI.toFloat() / 180f
+        out += Figure.Ring(cx, cy, radius, 0x38FFFFFF, maxOf(1.5f, radius * 0.030f))
+        for (i in 0 until 3) {
+            val a = (-118f + i * 28f) * PI.toFloat() / 180f
             out += Figure.Dot(
-                cx = cx + cos(a) * radius * 1.16f,
-                cy = cy + sin(a) * radius * 1.16f,
-                radius = maxOf(1.2f, radius * 0.022f),
+                cx = cx + cos(a) * radius * 1.07f,
+                cy = cy + sin(a) * radius * 1.07f,
+                radius = maxOf(1.2f, radius * 0.020f),
                 color = 0x40FFFFFF,
             )
         }
@@ -173,7 +187,13 @@ object Turntable {
         out += Figure.Disc(cx, cy, radius * 0.028f, 0xFF0A0A0A.toInt())
     }
 
-    /** El brazo: pivote arriba a la derecha, aguja sobre el surco de afuera. */
+    /**
+     * El brazo: pivote arriba a la derecha, la aguja apoyada sobre el surco de
+     * afuera del disco.
+     *
+     * El angulo sale de apuntar al centro y correrse un poco, no de un numero
+     * fijo: asi la pua cae sobre el disco en cualquier tamano de caja.
+     */
     private fun arm(
         width: Float,
         height: Float,
@@ -182,37 +202,42 @@ object Turntable {
         radius: Float,
         out: MutableList<Figure>,
     ) {
-        val pivotX = minOf(width - radius * 0.30f, cx + radius * 1.55f)
-        val pivotY = maxOf(radius * 0.34f, cy - radius * 1.12f)
-        val angle = 58f * PI.toFloat() / 180f
-        val reach = distance(pivotX, pivotY, cx, cy) - radius * 0.06f
-        val needleX = pivotX + cos(angle) * reach
-        val needleY = pivotY + sin(angle) * reach
+        val pivotX = width * 0.905f
+        val pivotY = height * 0.14f
+        // La pua se calcula sobre el disco, no al reves: asi cae siempre sobre
+        // el surco de afuera, sea cual sea el tamano de la caja. El brazo es la
+        // recta que va del pivote a ese punto.
+        val haciaElBrazo = kotlin.math.atan2(pivotY - cy, pivotX - cx)
+        val needleAngle = haciaElBrazo - 4f * PI.toFloat() / 180f
+        val needleDist = radius * 0.94f * 0.88f
+        val needleX = cx + cos(needleAngle) * needleDist
+        val needleY = cy + sin(needleAngle) * needleDist
+        val armAngle = kotlin.math.atan2(needleY - pivotY, needleX - pivotX)
         // Contrapeso, del otro lado del pivote.
         out += Figure.Bar(
-            x0 = pivotX - cos(angle) * radius * 0.34f,
-            y0 = pivotY - sin(angle) * radius * 0.34f,
+            x0 = pivotX - cos(armAngle) * radius * 0.42f,
+            y0 = pivotY - sin(armAngle) * radius * 0.42f,
             x1 = pivotX,
             y1 = pivotY,
-            width = maxOf(2f, radius * 0.045f),
+            width = maxOf(2f, radius * 0.055f),
             color = 0xB3FFFFFF.toInt(),
         )
-        out += Figure.Dot(pivotX, pivotY, radius * 0.055f, 0xCCFFFFFF.toInt())
+        out += Figure.Dot(pivotX, pivotY, radius * 0.065f, 0xCCFFFFFF.toInt())
         out += Figure.Bar(
             x0 = pivotX,
             y0 = pivotY,
             x1 = needleX,
             y1 = needleY,
-            width = maxOf(1.5f, radius * 0.028f),
+            width = maxOf(1.5f, radius * 0.030f),
             color = 0xE6FFFFFF.toInt(),
         )
         // La pua, apoyada en el disco.
         out += Figure.Bar(
             x0 = needleX,
             y0 = needleY,
-            x1 = needleX + cos(angle) * radius * 0.10f,
-            y1 = needleY + sin(angle) * radius * 0.10f,
-            width = maxOf(2f, radius * 0.04f),
+            x1 = needleX - cos(armAngle) * radius * 0.08f,
+            y1 = needleY - sin(armAngle) * radius * 0.08f,
+            width = maxOf(2f, radius * 0.045f),
             color = 0xFFFFFFFF.toInt(),
         )
     }
