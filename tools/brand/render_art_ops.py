@@ -27,31 +27,31 @@ def rgba(argb):
 
 
 def linear_gradient(size, p0, p1, c0, c1):
-    """Degradado entre dos puntos, cubriendo toda la imagen."""
+    """Degradado entre dos puntos, cubriendo toda la imagen.
+
+    Se calcula en una grilla chica (64x64) proyectando cada punto sobre la
+    direccion y despues se estira: sin rotar nada, asi no quedan esquinas
+    transparentes como pasaba con rotate(expand=True).
+    """
     w, h = size
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-    length = math.hypot(dx, dy) or 1.0
-    # Franja de 1 x 512 a lo largo de la direccion, rotada y estirada.
-    strip = Image.new("RGBA", (1, 512))
-    px = strip.load()
-    for y in range(512):
-        t = y / 511
-        px[0, y] = (
-            int(c0[0] + (c1[0] - c0[0]) * t),
-            int(c0[1] + (c1[1] - c0[1]) * t),
-            int(c0[2] + (c1[2] - c0[2]) * t),
-            int(c0[3] + (c1[3] - c0[3]) * t),
-        )
-    angle = math.degrees(math.atan2(dy, dx)) - 90.0
-    strip = strip.resize((1, 512), Image.NEAREST)
-    rotated = strip.rotate(-angle, expand=True, resample=Image.BICUBIC)
-    # Se estira para cubrir la imagen entera.
-    cover = rotated.resize((w, h), Image.BILINEAR)
-    # El centro del degradado tiene que caer en el punto medio de p0-p1.
-    mx, my = (p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0
-    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    canvas.paste(cover, (int(mx - w / 2), int(my - h / 2)))
-    return canvas
+    largo2 = (dx * dx + dy * dy) or 1.0
+    n = 64
+    chico = Image.new("RGBA", (n, n))
+    px = chico.load()
+    for y in range(n):
+        for x in range(n):
+            fx = x / (n - 1) * w
+            fy = y / (n - 1) * h
+            t = ((fx - p0[0]) * dx + (fy - p0[1]) * dy) / largo2
+            t = 0.0 if t < 0.0 else (1.0 if t > 1.0 else t)
+            px[x, y] = (
+                int(c0[0] + (c1[0] - c0[0]) * t),
+                int(c0[1] + (c1[1] - c0[1]) * t),
+                int(c0[2] + (c1[2] - c0[2]) * t),
+                int(c0[3] + (c1[3] - c0[3]) * t),
+            )
+    return chico.resize((w, h), Image.BILINEAR)
 
 
 def radial(cx, cy, radius, color, size):
@@ -119,6 +119,15 @@ def draw_ops(data, scale=1.0):
             tile = tile.rotate(-op.get("rot", 0.0), expand=True, resample=Image.BICUBIC)
             layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             layer.paste(tile, (int(op["cx"] * scale - tile.width / 2), int(op["cy"] * scale - tile.height / 2)), tile)
+            img = Image.alpha_composite(img, layer)
+        elif kind == "line":
+            layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            d = ImageDraw.Draw(layer)
+            d.line(
+                [op["x0"] * scale, op["y0"] * scale, op["x1"] * scale, op["y1"] * scale],
+                fill=rgba(op["c"]),
+                width=max(1, int(op.get("sw", 1) * scale)),
+            )
             img = Image.alpha_composite(img, layer)
         elif kind == "rect":
             layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
