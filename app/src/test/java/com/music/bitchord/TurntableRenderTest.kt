@@ -114,5 +114,13 @@ class TurntableRenderTest {
             out.writeText(toJson(figures, width, height))
             assertTrue("el archivo $name no deberia estar vacio", out.length() > 1_000)
         }
+
+        // La version vertical, a tamano de pantalla de telefono.
+        val alto = 2340f
+        val vertical = Turntable.vertical(width, alto, Turntable.State(spin = 0f))
+        assertTrue("el tocadiscos vertical deberia producir figuras", vertical.size > 30)
+        val verticalOut = File(outDir, "turntable-vertical.json")
+        verticalOut.writeText(toJson(vertical, width, alto))
+        assertTrue("el vertical no deberia estar vacio", verticalOut.length() > 1_000)
     }
 }
