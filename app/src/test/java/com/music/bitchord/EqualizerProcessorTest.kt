@@ -178,10 +178,16 @@ class EqualizerProcessorTest {
     fun `a switched-off equaliser still applies the balance`() {
         val processor = EqualizerProcessor()
         processor.setTuning(enabled = false, curve = manualCurve(EqualizerPreset.ROCK.bands), balance = 1f)
-        val out = run(processor, stereoTone(1_000.0))
-        // La ultima cuarta parte: la rampa del balance ya llego a su sitio.
-        val desde = (out.size / 2) * 3 / 4
-        for (frame in desde until out.size / 2) {
+        val format = AudioProcessor.AudioFormat(SAMPLE_RATE, 2, C.ENCODING_PCM_16BIT)
+        processor.configure(format)
+        processor.flush()
+        // El balance entra con una rampa, no de golpe: se le da un segundo
+        // largo antes de medir, igual que al apagado de la curva.
+        val chunk = stereoTone(1_000.0, frames = 4_096)
+        drain(processor, chunk)
+        repeat(12) { drain(processor, chunk) }
+        val out = drain(processor, chunk)
+        for (frame in 0 until out.size / 2) {
             assertEquals("left frame $frame", 0, out[frame * 2].toInt())
             assertTrue("right frame $frame", abs(out[frame * 2 + 1].toInt()) > 0)
         }
