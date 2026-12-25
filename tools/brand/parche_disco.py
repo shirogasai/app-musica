@@ -31,12 +31,13 @@ ca, sa = math.cos(math.radians(mm['giro_grados'])), math.sin(math.radians(mm['gi
 xs = PIN[0] + (nx * ca - ny * sa) * A
 ys = PIN[1] + (nx * sa + ny * ca) * B
 mano = np.clip(map_coordinates(brazo[..., 3], [ys, xs], order=1, mode='nearest'), 0, 1)
-zona = binary_dilation(mano > 0.12, iterations=44)
-zona = zona & (r > 0.40) & (r < 0.985)
+zona = binary_dilation(mano > 0.10, iterations=62)
+zona = zona & (r > 0.34) & (r < 1.001)
+zona = zona | (binary_dilation(mano > 0.10, iterations=78) & (resid > 0.055) & (r > 0.34))
 print('px detectados', int(zona.sum()))
 tapa = gaussian_filter(zona.astype(np.float32), 9.0)
 rr = r * c
-th = np.arctan2(yy - c, xx - c) + math.radians(150)
+th = np.arctan2(yy - c, xx - c) + math.pi
 sx = c + rr * np.cos(th)
 sy = c + rr * np.sin(th)
 fuente = np.dstack([map_coordinates(disco[..., i], [sy, sx], order=1, mode='nearest')
