@@ -300,13 +300,17 @@ fun TurntableDeck(
             val lado = (r * 2f).roundToInt()
             rotate(giro.floatValue, pivot = Offset(cx, cy)) {
                 if (caratula != null) {
-                    // La portada, recortada en circulo, es la cara del disco.
+                    // La portada, recortada en circulo, es la cara del disco. Va
+                    // al radio del vinilo, no al del aro: asi el aro de aluminio
+                    // queda entero por fuera, como lo aprobo el.
+                    val rCara = r * (541f / 550f)
+                    val ladoCara = (rCara * 2f).roundToInt()
                     val m = minOf(caratula.width, caratula.height)
                     val circulo = Path().apply {
                         addOval(
                             androidx.compose.ui.geometry.Rect(
-                                Offset(cx - r, cy - r),
-                                androidx.compose.ui.geometry.Size(r * 2f, r * 2f),
+                                Offset(cx - rCara, cy - rCara),
+                                androidx.compose.ui.geometry.Size(rCara * 2f, rCara * 2f),
                             ),
                         )
                     }
@@ -318,8 +322,8 @@ fun TurntableDeck(
                             (caratula.height - m) / 2,
                         ),
                         srcSize = IntSize(m, m),
-                        dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
-                        dstSize = IntSize(lado, lado),
+                        dstOffset = IntOffset((cx - rCara).roundToInt(), (cy - rCara).roundToInt()),
+                        dstSize = IntSize(ladoCara, ladoCara),
                         filterQuality = FilterQuality.High,
                     )
                     // Los surcos van encima y giran con el disco: son parte de el.
@@ -328,8 +332,8 @@ fun TurntableDeck(
                             image = surcos,
                             srcOffset = IntOffset.Zero,
                             srcSize = IntSize(surcos.width, surcos.height),
-                            dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
-                            dstSize = IntSize(lado, lado),
+                            dstOffset = IntOffset((cx - rCara).roundToInt(), (cy - rCara).roundToInt()),
+                            dstSize = IntSize(ladoCara, ladoCara),
                             blendMode = BlendMode.Multiply,
                             filterQuality = FilterQuality.High,
                         )
@@ -353,6 +357,9 @@ fun TurntableDeck(
                     srcSize = IntSize(luz.width, luz.height),
                     dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
                     dstSize = IntSize(lado, lado),
+                    // Sobre una portada clara el reflejo de la foto quema: se
+                    // deja a media fuerza y el brillo lo ponen los surcos.
+                    alpha = if (caratula != null) 0.5f else 1f,
                     blendMode = BlendMode.Multiply,
                     filterQuality = FilterQuality.High,
                 )
