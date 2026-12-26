@@ -48,6 +48,9 @@ kotlin {
                 // Hangul a romaji, MIT, 49 KB. Vive aca porque la pantalla de
                 // letra (sharedUi) la usa, y sharedUi no ve el modulo app.
                 api("net.crizin:korean-romanizer:2.0.1")
+                // Kanji a lectura, con el diccionario IPADIC adentro del APK:
+                // Apache 2.0, Java puro. Sin el, un kanji no tiene ruby.
+                api("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
             }
         }
         androidMain.get().dependsOn(jvmSharedMain)
