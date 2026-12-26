@@ -314,6 +314,16 @@ interface PlayerSettingsSource {
     val turntableDeck: StateFlow<Boolean>
 
     /**
+     * El id del tema puesto, o vacio para el aspecto de siempre. El reproductor
+     * mira esto para saber si dibuja una forma propia del tema (hoy, el
+     * Cuadrante) en lugar de la pantalla de siempre.
+     */
+    val temaActivo: StateFlow<String> get() = MutableStateFlow("")
+
+    /** Una imagen de un tema por nombre (su placa, su dial). Null si no hay. */
+    fun temaImagen(name: String): ImageBitmap? = null
+
+    /**
      * El balance que marca el fader del mueble: -1 a la izquierda, +1 a la
      * derecha, 0 centrado. Es el mismo balance del ecualizador: hay un solo
      * control de balance en la app, el del mueble.
