@@ -91,6 +91,9 @@ kotlin {
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation("junit:junit:4.13.2")
+            // Skia nativo para poder renderizar cuadros fuera de pantalla en la
+            // maquina que corre las pruebas: sin esto, la escena no arranca.
+            runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-x64:0.150.1")
         }
         androidMain.dependencies {
             // The phone's own versions, so nothing here moves them.
