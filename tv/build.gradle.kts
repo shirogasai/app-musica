@@ -240,6 +240,8 @@ android {
         resources {
             // SMBJ's BouncyCastle and jspecify both ship this descriptor.
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+            // Los dos jars de kuromoji traen el mismo archivo de colaboradores.
+            excludes += "META-INF/CONTRIBUTORS.md"
             // BouncyCastle data nothing here reads (~1.2 MB); see app/build.gradle.kts.
             excludes += setOf(
                 "org/bouncycastle/pqc/**",
