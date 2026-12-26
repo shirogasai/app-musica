@@ -228,6 +228,9 @@ android {
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
             // The three BouncyCastle jars (bcprov, bcutil, bcpkix) ship one licence between them.
             pickFirsts += setOf("META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.md")
+            // Los dos jars de kuromoji (el motor y el diccionario IPADIC) traen
+            // el mismo archivo de colaboradores; con uno alcanza.
+            excludes += "META-INF/CONTRIBUTORS.md"
             // BouncyCastle data nothing here reads (~1.2 MB): the Picnic
             // post-quantum signature tables and the certificate-path
             // reviewer's message bundles. SMBJ, libadb and the watch
