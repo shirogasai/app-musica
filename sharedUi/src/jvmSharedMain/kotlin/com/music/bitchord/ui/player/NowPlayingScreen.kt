@@ -4903,8 +4903,15 @@ fun NowPlayingScreen(
                             playing = isPlaying,
                             hayPista = song != null,
                             velocidad45 = velocidad45,
-                            // La portada de la cancion es la cara del disco: los
-                            // surcos y la luz van encima, sobre la misma pieza.
+                            // El avance de la cancion mueve la aguja: del borde
+                            // del disco hacia la etiqueta, al ritmo real.
+                            progreso = if (durationMs > 0L) {
+                                position.positionMs.toFloat() / durationMs.toFloat()
+                            } else {
+                                0f
+                            },
+                            // La portada de la cancion va impresa en el vinilo,
+                            // y las ranuras del disco se dibujan encima.
                             caratula = rememberCoverBitmap(remoteArt),
                             // Las cinco piezas salen del APK: son su foto, no
                             // un dibujo. Sin ellas, figuras como antes.
@@ -4971,6 +4978,9 @@ fun NowPlayingScreen(
                     }
                     }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
+                    // Con el mueble puesto no va la barra de progreso ni los
+                    // tiempos: el avance lo marca la aguja sobre el disco.
+                    if (!turntableOn) {
                     PlayerScrubber(
                         shown = shown,
                         durationMs = durationMs,
@@ -4994,6 +5004,7 @@ fun NowPlayingScreen(
                                 .padding(horizontal = 8.dp),
                         )
                     }
+                    }
 
                     val transport: @Composable () -> Unit = {
                         TransportRow(
@@ -5011,10 +5022,12 @@ fun NowPlayingScreen(
                                 (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
                         )
                     }
-                    // Con el mueble mandando, la barra de volumen y la fila de
-                    // transporte no van: esas funciones son las teclas del mueble.
-                    val transporteEnPantalla = !(turntableOn && MODO_MUEBLE == ModoMueble.MUEBLE_MANDA)
-                    if (!hideVolumeBar && transporteEnPantalla) {
+                    // Con el mueble puesto, la barra y la fila de transporte no
+                    // van: esas funciones son las teclas del mueble, y el avance
+                    // lo dice la aguja sobre el disco. Su regla es literal.
+                    val transporteEnPantalla = !turntableOn
+                    if (transporteEnPantalla) {
+                    if (!hideVolumeBar) {
                         // The transport rides midway between the two blocks it
                         // separates: the scrubber above it, and the volume bar and
                         // toggle row below, which sit close enough together to read
@@ -5045,6 +5058,7 @@ fun NowPlayingScreen(
                         Spacer(Modifier.height(run / 2 - lift))
                         transport()
                         Spacer(Modifier.height(run / 2 + lift))
+                    }
                     }
 
                     playerActions()

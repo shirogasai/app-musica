@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.player
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -74,6 +77,13 @@ object Tocadiscos {
     /** El pivote del brazo, abajo a la derecha. */
     const val PIVOTE_X = 588f
     const val PIVOTE_Y = 917f
+
+    /**
+     * Cuanto gira el brazo desde el borde del disco hasta cerca de la
+     * etiqueta. Medido sobre la foto: con este arco la aguja recorre la cara
+     * que suena y se queda dentro del vinilo.
+     */
+    const val ARCO_AGUJA = 13.5f
 
     /** 33 vueltas y un tercio por minuto: una vuelta cada 1800 ms. */
     const val MS_POR_VUELTA_33 = 1800f
@@ -155,6 +165,11 @@ fun TurntableDeck(
     hayPista: Boolean = false,
     velocidad45: Boolean = false,
     /**
+     * Cuanto lleva sonado la cancion, de 0 a 1. Es lo que mueve la aguja: el
+     * brazo avanza sobre el disco al ritmo real de la pista.
+     */
+    progreso: Float = 0f,
+    /**
      * La portada de la cancion. Si viene, ES la superficie del disco: se recorta
      * en circulo y los surcos van encima, asi que el disco y la portada son la
      * misma pieza. Sin portada se dibuja el vinilo de la foto.
@@ -171,7 +186,6 @@ fun TurntableDeck(
 ) {
     val mueble = layer("base")
     val disco = layer("disco")
-    val surcos = layer("surcos")
     val luz = layer("luz")
     val brazo = layer("brazo")
     val sombra = layer("sombra")
@@ -215,8 +229,15 @@ fun TurntableDeck(
         }
     }
 
-    // El brazo NO gira: el recorte lo corta en el borde de abajo y cualquier
-    // angulo deja a la vista el canto del tubo. Lo que se mueve es el disco.
+    // La aguja avanza con la cancion y vuelve a su descanso al pausar o al
+    // terminar. Con la barra fuera, este es el unico avance que queda a la
+    // vista, asi que se mueve de verdad y no a saltos: la posicion llega cada
+    // medio segundo y el arco se anima entre una lectura y la siguiente.
+    val anguloBrazo by animateFloatAsState(
+        targetValue = if (girando) Tocadiscos.ARCO_AGUJA * progreso.coerceIn(0f, 1f) else 0f,
+        animationSpec = tween(durationMillis = 900, easing = LinearEasing),
+        label = "anguloBrazo",
+    )
     val presenciaBrazo = 1f
 
     // Las teclas son los controles: no hay botones flotantes encima del mueble.
@@ -304,11 +325,21 @@ fun TurntableDeck(
             val cy = Tocadiscos.PIN_Y * escala
             val lado = (r * 2f).roundToInt()
             rotate(giro.floatValue, pivot = Offset(cx, cy)) {
+                // El vinilo primero, siempre: es el disco. La portada no lo
+                // reemplaza, se imprime encima.
+                drawImage(
+                    image = disco,
+                    srcOffset = IntOffset.Zero,
+                    srcSize = IntSize(disco.width, disco.height),
+                    dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
+                    dstSize = IntSize(lado, lado),
+                    filterQuality = FilterQuality.High,
+                )
                 if (caratula != null) {
-                    // La portada, recortada en circulo, es la cara del disco. Va
-                    // al radio del vinilo, no al del aro: asi el aro de aluminio
-                    // queda entero por fuera, como lo aprobo el.
-                    val rCara = r * (541f / 550f)
+                    // La portada va impresa en la cara del disco: un circulo
+                    // dentro del vinilo, para que el borde del disco y su aro
+                    // sigan viendose por fuera.
+                    val rCara = r * 0.90f
                     val ladoCara = (rCara * 2f).roundToInt()
                     val m = minOf(caratula.width, caratula.height)
                     val circulo = Path().apply {
@@ -320,39 +351,36 @@ fun TurntableDeck(
                         )
                     }
                     clipPath(circulo) {
-                    drawImage(
-                        image = caratula,
-                        srcOffset = IntOffset(
-                            (caratula.width - m) / 2,
-                            (caratula.height - m) / 2,
-                        ),
-                        srcSize = IntSize(m, m),
-                        dstOffset = IntOffset((cx - rCara).roundToInt(), (cy - rCara).roundToInt()),
-                        dstSize = IntSize(ladoCara, ladoCara),
-                        filterQuality = FilterQuality.High,
-                    )
-                    // Los surcos van encima y giran con el disco: son parte de el.
-                    if (surcos != null) {
                         drawImage(
-                            image = surcos,
-                            srcOffset = IntOffset.Zero,
-                            srcSize = IntSize(surcos.width, surcos.height),
+                            image = caratula,
+                            srcOffset = IntOffset(
+                                (caratula.width - m) / 2,
+                                (caratula.height - m) / 2,
+                            ),
+                            srcSize = IntSize(m, m),
                             dstOffset = IntOffset((cx - rCara).roundToInt(), (cy - rCara).roundToInt()),
                             dstSize = IntSize(ladoCara, ladoCara),
-                            blendMode = BlendMode.Multiply,
                             filterQuality = FilterQuality.High,
                         )
                     }
-                    }
-                } else {
-                    drawImage(
-                        image = disco,
-                        srcOffset = IntOffset.Zero,
-                        srcSize = IntSize(disco.width, disco.height),
-                        dstOffset = IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()),
-                        dstSize = IntSize(lado, lado),
-                        filterQuality = FilterQuality.High,
+                }
+                // Las ranuras del vinilo, dibujadas en codigo, van ENCIMA de la
+                // portada: finas, parejas y mas marcadas hacia el borde, como
+                // las de un disco de verdad. Se dibujan en codigo porque la
+                // textura de la foto no sobrevive al tamano de un telefono y
+                // desaparecia sobre la portada.
+                val rInterior = r * 0.30f
+                val rExterior = r * 0.985f
+                var radio = rInterior
+                while (radio <= rExterior) {
+                    val t = (radio - rInterior) / (rExterior - rInterior)
+                    drawCircle(
+                        color = Color.Black.copy(alpha = 0.10f + 0.16f * t),
+                        radius = radio,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.1f * escala),
                     )
+                    radio += 4f * escala
                 }
             }
             if (luz != null) {
@@ -370,10 +398,13 @@ fun TurntableDeck(
                 )
             }
 
-            // 3) El brazo y su sombra, en la posicion en la que lo dejo la foto.
+            // 3) El brazo y su sombra, girando sobre el pivote: la aguja avanza
+            //    sobre el disco con la cancion y vuelve al descanso al pausar.
             if (presenciaBrazo > 0.001f) {
-                if (sombra != null) capa(sombra, escala, ancho, alto, alfa = presenciaBrazo)
-                if (brazo != null) capa(brazo, escala, ancho, alto, alfa = presenciaBrazo)
+                rotate(anguloBrazo, pivot = Offset(Tocadiscos.PIVOTE_X * escala, Tocadiscos.PIVOTE_Y * escala)) {
+                    if (sombra != null) capa(sombra, escala, ancho, alto, alfa = presenciaBrazo)
+                    if (brazo != null) capa(brazo, escala, ancho, alto, alfa = presenciaBrazo)
+                }
             }
         }
     }
