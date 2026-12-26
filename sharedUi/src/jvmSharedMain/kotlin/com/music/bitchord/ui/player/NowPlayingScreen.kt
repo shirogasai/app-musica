@@ -4932,6 +4932,49 @@ fun NowPlayingScreen(
                             onBalance = { balance -> PlayerSettings.setDeckBalance(balance) },
                         )
                     }
+                    // El tema Cuadrante: la forma que el aprobo, dibujada por
+                    // su propio componente. Se dibuja cuando el tema puesto es
+                    // cuadrante, y no convive con el tocadiscos: cada tema
+                    // manda en su pantalla.
+                    val temaActivo by PlayerSettings.temaActivo.collectAsStateWithLifecycle()
+                    val cuadranteOn = temaActivo == "cuadrante"
+                    if (cuadranteOn) {
+                        CuadranteDeck(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp),
+                            playing = isPlaying,
+                            progreso = if (durationMs > 0L) {
+                                position.positionMs.toFloat() / durationMs.toFloat()
+                            } else {
+                                0f
+                            },
+                            volumen = volume.level.value,
+                            caratula = rememberCoverBitmap(remoteArt),
+                            placa = PlayerSettings.temaImagen("cuadrante-placa"),
+                            titulo = song?.title.orEmpty(),
+                            artista = song?.artist.orEmpty(),
+                            formato = "",
+                            cola = "",
+                            transcurrido = mmss(position.positionMs),
+                            restante = "-" + mmss((durationMs - position.positionMs).coerceAtLeast(0L)),
+                            onPlayPause = onPlayPause,
+                            onAnterior = onPrevious,
+                            onSiguiente = onNext,
+                            onLetra = toggleLyrics,
+                            onCola = { /* la cola se abre con su propia tecla */ },
+                            onSalida = { /* la salida de audio tiene su tecla */ },
+                            onVolumen = { paso ->
+                                volume.drag((volume.level.value + paso).coerceIn(0f, 1f))
+                                volume.release()
+                            },
+                            favorito = likeStatus == LikeStatus.LIKE,
+                            aleatorio = shuffleEnabled,
+                            onFavorito = onToggleLike,
+                            onAleatorio = onToggleShuffle,
+                            onMenu = onOpenMenu,
+                        )
+                    }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled
                     // Animated, so opening the lyrics panel eases the controls down
                     // to make room for the source label rather than snapping them.
@@ -4980,7 +5023,7 @@ fun NowPlayingScreen(
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     // Con el mueble puesto no va la barra de progreso ni los
                     // tiempos: el avance lo marca la aguja sobre el disco.
-                    if (!turntableOn) {
+                    if (!turntableOn && !cuadranteOn) {
                     PlayerScrubber(
                         shown = shown,
                         durationMs = durationMs,
@@ -5025,7 +5068,7 @@ fun NowPlayingScreen(
                     // Con el mueble puesto, la barra y la fila de transporte no
                     // van: esas funciones son las teclas del mueble, y el avance
                     // lo dice la aguja sobre el disco. Su regla es literal.
-                    val transporteEnPantalla = !turntableOn
+                    val transporteEnPantalla = !turntableOn && !cuadranteOn
                     if (transporteEnPantalla) {
                     if (!hideVolumeBar) {
                         // The transport rides midway between the two blocks it
@@ -5140,4 +5183,12 @@ private suspend fun AwaitPointerEventScope.dragQueueIn(
     }
     onHold(false)
     onSettle(open)
+}
+
+/** Minutos y segundos de una posicion, como los muestra el cuadrante. */
+private fun mmss(ms: Long): String {
+    val total = (ms.coerceAtLeast(0L) / 1000L)
+    val minutos = total / 60L
+    val segundos = total % 60L
+    return minutos.toString() + ":" + segundos.toString().padStart(2, '0')
 }

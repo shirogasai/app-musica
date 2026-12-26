@@ -35,6 +35,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -126,6 +128,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -138,6 +141,8 @@ import com.music.bitchord.data.lyrics.GrowingWord
 import com.music.bitchord.data.lyrics.LyricAlignment
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.RubyToken
+import com.music.bitchord.data.lyrics.RubyTokens
 import com.music.bitchord.data.lyrics.Transliteration
 import com.music.bitchord.data.lyrics.translationLanguageName
 import com.music.bitchord.ui.haptics.Haptic
@@ -214,11 +219,7 @@ private fun voiceStyle(
  * to read at a glance.
  */
 private const val UNSUNG_ALPHA = 0.45f
-// El romaji va en chico y a media luz: se lee si lo buscas, no roba la linea.
-private const val ROMAJI_SCALE = 0.62f
-private const val ROMAJI_ALPHA = 0.66f
 private const val UNSUNG_ALPHA_STRIP = 0.55f
-private val ROMAJI_GAP = 2.dp
 
 /**
  * The bloom behind the line being sung, at its very strongest.
@@ -2591,7 +2592,7 @@ internal fun LyricsPanel(
  * longer gets cut off when the next line's stamp arrives mid-phrase.
  */
 @Composable
-private fun PanelVoice(
+internal fun PanelVoice(
     line: LyricLine,
     clock: MutableLongState,
     style: TextStyle,
@@ -2615,6 +2616,11 @@ private fun PanelVoice(
      * movement competes with the line being read and makes the row look busy.
      */
     rise: Boolean = true,
+    /**
+     * Fuerza el ruby encendido o apagado. Null lee el ajuste del telefono; las
+     * capturas de la app lo fijan para no depender de los ajustes guardados.
+     */
+    romaji: Boolean? = null,
     modifier: Modifier = Modifier,
 ) {
     // Vazirmatn for Persian/Arabic-script lines; Latin lines keep the player's font.
@@ -2623,13 +2629,19 @@ private fun PanelVoice(
         val vazirmatn = Font(Res.font.vazirmatn_regular)
         remember(style, vazirmatn) { style.copy(fontFamily = FontFamily(vazirmatn)) }
     } else style
-    val romajiOn by PlayerSettings.lyricsRomaji.collectAsStateWithLifecycle()
-    // Solo aparece cuando hay algo que transliterar: una linea en latin, o
-    // una que ya viene en romaji, no lleva nada debajo.
-    // Se calcula siempre (un remember condicional no es estable) y se
-    // muestra solo si el ajuste esta prendido.
-    val romajiText = remember(line.text) { Transliteration.toRomaji(line.text) }
-    val romaji = if (romajiOn) romajiText else null
+    val romajiOn: Boolean = if (romaji != null) romaji else {
+        val ajuste by PlayerSettings.lyricsRomaji.collectAsStateWithLifecycle()
+        ajuste
+    }
+    // La lectura va chiquita ENCIMA de cada caracter, como en la app que el
+    // puso de ejemplo: la linea se sigue leyendo en su escritura y el romaji
+    // acompana arriba, alineado con la pieza que le toca. Nunca adentro del
+    // renglon, y nunca una pieza con dos escrituras.
+    //
+    // Se calcula siempre (un remember condicional no es estable) y se muestra
+    // solo si el ajuste esta prendido.
+    val ruby = remember(line.text) { RubyTokens.of(line.text) }
+    val conRuby = romajiOn && ruby.any { it.lectura != null }
     val lineAlign = when (style.textAlign) {
         TextAlign.End, TextAlign.Right -> Alignment.End
         TextAlign.Center -> Alignment.CenterHorizontally
@@ -2703,28 +2715,24 @@ private fun PanelVoice(
             targetValue = if (!synced || sung || isActive) 1f else UNSUNG_ALPHA,
             label = "lyricLit",
         )
-        var layout by remember(line.text) { mutableStateOf<TextLayoutResult?>(null) }
-        Text(
-            text = line.text,
-            style = lyricStyle,
-            color = Color.White.copy(alpha = lit),
-            onTextLayout = { layout = it },
-            modifier = Modifier.lyricParticles(layout, translationProgress, room).padding(room),
-        )
-    }
-        if (romaji != null && romaji != line.text) {
-            // Debajo de la linea original y en chico: el romaji acompana,
-            // no compite con la linea que se esta cantando.
+        if (conRuby) {
+            RubyLine(
+                tokens = ruby,
+                style = lyricStyle,
+                alpha = lit,
+                modifier = Modifier.padding(room),
+            )
+        } else {
+            var layout by remember(line.text) { mutableStateOf<TextLayoutResult?>(null) }
             Text(
-                text = romaji,
-                style = style.copy(
-                    fontSize = if (style.fontSize.isSp) style.fontSize * ROMAJI_SCALE else style.fontSize,
-                ),
-                color = Color.White.copy(alpha = if (isActive) ROMAJI_ALPHA else ROMAJI_ALPHA * 0.75f),
-                textAlign = style.textAlign,
-                modifier = Modifier.padding(top = ROMAJI_GAP),
+                text = line.text,
+                style = lyricStyle,
+                color = Color.White.copy(alpha = lit),
+                onTextLayout = { layout = it },
+                modifier = Modifier.lyricParticles(layout, translationProgress, room).padding(room),
             )
         }
+    }
     }
 }
 
@@ -3469,4 +3477,56 @@ internal fun rememberLyricsTranslation(
         toggleTranslation = toggleTranslation,
         toggleRomanization = toggleRomanization,
     )
+}
+
+/** Que tan chica va la lectura del ruby respecto de la linea. */
+private const val RUBY_SCALE = 0.42f
+
+/** Y que tan apagada: se lee si la buscas, no le roba la linea a la letra. */
+private const val RUBY_ALPHA = 0.55f
+
+/**
+ * La linea con su lectura encima de cada pieza, alineada con ella.
+ *
+ * Cada pieza es una columna: arriba la lectura, abajo el caracter. Las piezas
+ * que no tienen lectura dejan su renglon vacio para que todas las bases caigan
+ * sobre la misma linea, y el conjunto se acomoda en varias filas si la linea no
+ * entra en el ancho, sin cortar ninguna pieza al medio.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RubyLine(
+    tokens: List<RubyToken>,
+    style: TextStyle,
+    alpha: Float,
+    modifier: Modifier = Modifier,
+) {
+    val lectura = style.copy(
+        fontSize = if (style.fontSize.isSp) style.fontSize * RUBY_SCALE else style.fontSize,
+        lineHeight = TextUnit.Unspecified,
+    )
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Bottom,
+    ) {
+        tokens.forEach { token ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = token.lectura ?: "",
+                    style = lectura,
+                    color = Color.White.copy(alpha = alpha * RUBY_ALPHA),
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Text(
+                    text = token.base,
+                    style = style,
+                    color = Color.White.copy(alpha = alpha),
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
 }
