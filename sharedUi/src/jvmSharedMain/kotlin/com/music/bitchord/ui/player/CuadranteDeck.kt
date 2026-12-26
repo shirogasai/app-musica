@@ -64,7 +64,7 @@ private const val MARCO_ALTO = 2340f
 private val ACENTO = Color(0xFFD6262C)
 private val TEXTO = Color(0xFFF2F0F3)
 private val TEXTO_SUAVE = Color(0xFF96919A)
-private val TEXTO_TENUE = Color(0xFF807B84)
+private val TEXTO_TENUE = Color(0xFFE4E1E7)
 
 /** Zonas que responden a un toque, en pixeles del marco. */
 private enum class ZonaCuadrante { PLAY, ANTERIOR, SIGUIENTE, COLA, LETRA, SALIDA, FAVORITO, ALEATORIO, MENU, REPETIR }
@@ -190,6 +190,13 @@ fun CuadranteDeck(
                 ),
         )
         Canvas(Modifier.fillMaxSize()) {
+            drawRoundRect(
+                color = Color(0xFF4A464E).copy(alpha = 0.55f),
+                topLeft = Offset(6f, 6f),
+                size = Size(size.width - 12f, size.height - 12f),
+                cornerRadius = CornerRadius(44f, 44f),
+                style = Stroke(width = 3f),
+            )
             val escala = size.width / MARCO_ANCHO
             val alto = MARCO_ALTO * escala
             fun px(v: Float) = v * escala
@@ -242,9 +249,9 @@ fun CuadranteDeck(
 
             // 4) Titulo, artista y formato, pegados debajo del arte.
             val abajo = ay + arte
-            texto(medidor, artista, px(540f), abajo + px(84f), 46f * escala, TEXTO, centrado = true, negrita = true)
-            texto(medidor, titulo, px(540f), abajo + px(150f), 28f * escala, TEXTO_SUAVE, centrado = true)
-            texto(medidor, formato, px(540f), abajo + px(216f), 20f * escala, TEXTO_TENUE, centrado = true, espaciado = 2f)
+            texto(medidor, artista, px(540f), abajo + px(196f), 30f * escala, TEXTO_SUAVE, centrado = true)
+            texto(medidor, titulo, px(540f), abajo + px(140f), 34f * escala, TEXTO, centrado = true, negrita = true)
+            texto(medidor, formato, px(540f), abajo + px(252f), 20f * escala, TEXTO_TENUE, centrado = true, espaciado = 2f)
 
             // 5) El cuadrante, copiado del vector que mando Shiro: el centro
             // queda abajo, fuera de la pantalla, y todo se ordena en anillos
@@ -254,17 +261,17 @@ fun CuadranteDeck(
             val centro = Offset(px(CUAD_CX), px(CUAD_CY))
 
             // 5a) Las marcas: alternan largas y cortas sobre su propio arco.
-            val marcas = 36
+            val marcas = 44
             for (i in 0..marcas) {
                 val a = (MARCA_INICIO + (MARCA_FIN - MARCA_INICIO) * i / marcas) * PI.toFloat() / 180f
                 val larga = i % 4 == 0
                 val fuera = px(MARCA_R)
-                val dentro = px(MARCA_R - if (larga) 42f else 20f)
+                val dentro = px(MARCA_R - if (larga) 44f else 30f)
                 drawLine(
                     color = if (larga) Color(0xFFCFCBD2) else Color(0xFF8A868E),
                     start = Offset(centro.x + fuera * cos(a), centro.y + fuera * sin(a)),
                     end = Offset(centro.x + dentro * cos(a), centro.y + dentro * sin(a)),
-                    strokeWidth = if (larga) px(5f) else px(4f),
+                    strokeWidth = if (larga) px(3.5f) else px(3f),
                 )
             }
 
@@ -304,16 +311,15 @@ fun CuadranteDeck(
             val celdaPlay = Path().apply {
                 val a0 = CELDA_PLAY_INICIO * PI.toFloat() / 180f
                 val a1 = CELDA_PLAY_FIN * PI.toFloat() / 180f
+                // El borde de arriba es una recta, no un arco: asi la tecla se
+                // ve levantada sobre la banda, como en el vector.
+                moveTo(centro.x + px(BANDA_PLAY_FUERA) * cos(a0), centro.y + px(BANDA_PLAY_FUERA) * sin(a0))
+                lineTo(centro.x + px(BANDA_PLAY_FUERA) * cos(a1), centro.y + px(BANDA_PLAY_FUERA) * sin(a1))
                 val pasos = 24
-                for (i in 0..pasos) {
-                    val a = a0 + (a1 - a0) * i / pasos
-                    val x = centro.x + px(BANDA_PLAY_FUERA) * cos(a)
-                    val y = centro.y + px(BANDA_PLAY_FUERA) * sin(a)
-                    if (i == 0) moveTo(x, y) else lineTo(x, y)
-                }
+                val ancho = 2.6f * PI.toFloat() / 180f
                 for (i in pasos downTo 0) {
-                    val a = a0 + (a1 - a0) * i / pasos
-                    lineTo(centro.x + px(BANDA_DENTRO) * cos(a), centro.y + px(BANDA_DENTRO) * sin(a))
+                    val a = (a0 - ancho) + ((a1 + ancho) - (a0 - ancho)) * i / pasos
+                    lineTo(centro.x + px(CELDA_PLAY_DENTRO) * cos(a), centro.y + px(CELDA_PLAY_DENTRO) * sin(a))
                 }
                 close()
             }
@@ -331,26 +337,26 @@ fun CuadranteDeck(
                 color = ACENTO,
                 start = Offset(centro.x + desdeR * cos(anguloAguja), centro.y + desdeR * sin(anguloAguja)),
                 end = punta,
-                strokeWidth = px(7f),
+                strokeWidth = px(5.5f),
             )
-            drawCircle(color = ACENTO, radius = px(10f), center = punta)
+            drawCircle(color = ACENTO, radius = px(8f), center = punta)
 
             // 7) Las teclas, cada una en el centro de su celda.
-            aleatorio(px(131f), px(1907f), escala, aleatorio)
-            corazon(px(247f), px(1817f), escala, favorito)
-            texto(medidor, "99", px(389f), px(1762f), 34f * escala, TEXTO, centrado = true)
-            play(px(540f), px(1747f), escala, playing)
-            lista(px(683f), px(1762f), escala)
-            repetir(px(820f), px(1817f), escala)
-            puntosSuspensivos(px(930f), px(1902f), escala)
+            aleatorio(px(132f), px(1938f), escala * 1.18f, aleatorio)
+            corazon(px(251f), px(1852f), escala * 1.18f, favorito)
+            texto(medidor, "99", px(391f), px(1797f), 40f * escala, TEXTO, centrado = true)
+            play(px(534f), px(1778f), escala * 1.18f, playing)
+            lista(px(696f), px(1799f), escala * 1.18f)
+            repetir(px(818f), px(1847f), escala * 1.18f)
+            puntosSuspensivos(px(941f), px(1932f), escala * 1.18f)
 
             // 8) Los tiempos, centrados, con anterior y siguiente en circulos.
-            texto(medidor, transcurrido, px(540f), px(2124f), 54f * escala, TEXTO, centrado = true, negrita = true)
-            texto(medidor, restante, px(540f), px(2192f), 32f * escala, TEXTO_SUAVE, centrado = true)
-            circulo(px(315f), px(2202f), px(63f))
-            anterior(px(315f), px(2202f), escala)
-            circulo(px(751f), px(2202f), px(63f))
-            siguiente(px(751f), px(2202f), escala)
+            texto(medidor, transcurrido, px(540f), px(2184f), 44f * escala, TEXTO, centrado = true, negrita = true)
+            texto(medidor, restante, px(540f), px(2236f), 40f * escala, TEXTO_SUAVE, centrado = true)
+            circulo(px(316f), px(2256f), px(62f))
+            anterior(px(316f), px(2256f), escala * 1.4f)
+            circulo(px(751f), px(2255f), px(62f))
+            siguiente(px(751f), px(2255f), escala * 1.4f)
 
             // El volumen se dibuja como una aguja corta sobre la escala.
             val av = (MARCA_INICIO + (MARCA_FIN - MARCA_INICIO) * volumen.coerceIn(0f, 1f)) * PI.toFloat() / 180f
@@ -371,23 +377,24 @@ fun CuadranteDeck(
  * quedan arriba y los tiempos adentro.
  */
 private const val CUAD_CX = 540f
-private const val CUAD_CY = 2440f
+private const val CUAD_CY = 2377f
 
 /** La escala de marcas, por dentro de la banda de teclas. */
-private const val MARCA_R = 588f
-private const val MARCA_INICIO = 198f
-private const val MARCA_FIN = 341f
+private const val MARCA_R = 493f
+private const val MARCA_INICIO = 186f
+private const val MARCA_FIN = 354f
 
 /** La banda curva de las teclas. */
-private const val BANDA_DENTRO = 609f
-private const val BANDA_FUERA = 725f
-private const val BANDA_INICIO = 232f
-private const val BANDA_FIN = 306f
+private const val BANDA_DENTRO = 536f
+private const val BANDA_FUERA = 662f
+private const val BANDA_INICIO = 216f
+private const val BANDA_FIN = 324f
 
 /** La celda del play, que sobresale. */
-private const val BANDA_PLAY_FUERA = 761f
-private const val CELDA_PLAY_INICIO = 262.7f
-private const val CELDA_PLAY_FIN = 276.6f
+private const val BANDA_PLAY_FUERA = 662f
+private const val CELDA_PLAY_DENTRO = 536f
+private const val CELDA_PLAY_INICIO = 261.5f
+private const val CELDA_PLAY_FIN = 278.5f
 
 /** Donde termina una celda y empieza la siguiente. */
 private val DIVISIONES = listOf(238.4f, 251f, 263.7f, 276f, 288.1f, 300.3f)
@@ -587,9 +594,9 @@ private fun DrawScope.corazon(x: Float, y: Float, escala: Float, lleno: Boolean)
  * blanco, como las demas teclas activas.
  */
 private fun DrawScope.aleatorio(x: Float, y: Float, escala: Float, prendido: Boolean) {
-    val color = if (prendido) Color(0xFFF2F0F3) else Color(0xFF807B84)
-    val w = 30f * escala
-    val h = 18f * escala
+    val color = if (prendido) Color(0xFFF2F0F3) else Color(0xFFE4E1E7)
+    val w = 37f * escala
+    val h = 23f * escala
     val grosor = 3.2f * escala
     drawLine(color, Offset(x - w, y - h), Offset(x + w * 0.7f, y + h), strokeWidth = grosor)
     drawLine(color, Offset(x - w, y + h), Offset(x + w * 0.7f, y - h), strokeWidth = grosor)
