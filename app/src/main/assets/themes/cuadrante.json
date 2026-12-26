@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "cuadrante",
+  "name": "Cuadrante",
+  "author": "Síncopa",
+  "description": "Instrumento de aguja: placa de acero, portada en tarjetas apiladas y un dial con marcas donde la aguja roja marca el avance.",
+  "dark": true,
+  "colors": {
+    "primary": "#D6262C",
+    "onPrimary": "#FFFFFF",
+    "background": "#08070A",
+    "onBackground": "#F0EEF2",
+    "surface": "#121013",
+    "onSurface": "#F0EEF2",
+    "surfaceVariant": "#1C191D",
+    "onSurfaceVariant": "#B9B4BC",
+    "outline": "#3A353B"
+  },
+  "shapes": { "small": 6, "medium": 10, "large": 14 },
+  "typography": { "font": "sfpro", "scale": 1.0 },
+  "art": {
+    "gradient": { "from": "#0B0A0D", "to": "#050405", "angle": 90 },
+    "grain": { "alpha": 0.06 }
+  }
+}
