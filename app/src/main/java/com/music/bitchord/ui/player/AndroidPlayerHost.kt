@@ -99,6 +99,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val lyricsRomaji get() = AppSettings.lyricsRomaji
         override val turntableDeck get() = AppSettings.turntableDeck
+        override val temaActivo get() = com.music.bitchord.themes.ThemeStore.activeId
         override val deckBalance get() = AppSettings.equalizerBalance
         override fun setDeckBalance(value: Float) = AppSettings.setEqualizerBalance(value)
 
@@ -113,6 +114,18 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
                 }
             }.getOrNull()
         }
+        /** Las imagenes de los temas (placa, dial), leidas una vez. */
+        private val imagenesTema = HashMap<String, ImageBitmap?>()
+
+        override fun temaImagen(name: String): ImageBitmap? = imagenesTema.getOrPut(name) {
+            runCatching {
+                app.assets.open("turntable/$name.webp").use { flujo ->
+                    val bytes = flujo.readBytes()
+                    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
+
         /** Las capas de la foto del tocadiscos, leidas una vez de assets/turntable. */
         private val capas = HashMap<String, ImageBitmap?>()
 
