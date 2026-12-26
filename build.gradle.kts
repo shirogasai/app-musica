@@ -75,3 +75,22 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21" apply false
     id("org.jetbrains.compose") version "1.10.3" apply false
 }
+
+/*
+ * Las versiones de ktor y de kotlinx-serialization quedan clavadas en las que el
+ * proyecto ya declara. Cuando cambia la cache de Gradle del CI, Gradle resuelve
+ * las dependencias de cero y trae las ultimas: esas vienen compiladas con un
+ * Kotlin mas nuevo que el que usa esta build y el compilador se niega a leerlas
+ * ("Module was compiled with an incompatible version of Kotlin").
+ */
+allprojects {
+    configurations.all {
+        resolutionStrategy.eachDependency {
+            when {
+                requested.group == "io.ktor" -> useVersion("3.5.2")
+                requested.group == "org.jetbrains.kotlinx" &&
+                    requested.name.startsWith("kotlinx-serialization") -> useVersion("1.11.0")
+            }
+        }
+    }
+}
