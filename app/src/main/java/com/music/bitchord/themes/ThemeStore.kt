@@ -29,6 +29,14 @@ data class InstalledTheme(val spec: ThemeSpec, val source: ThemeSource) {
 object ThemeStore {
     private const val PREFS = "theme_store"
     private const val KEY_ACTIVE = "active_id"
+    private const val KEY_CHOSEN = "chosen_once"
+
+    /**
+     * El tema con el que la app recibe a quien la instala. Sin nada elegido se
+     * pone este, no el aspecto del proyecto original: la app tiene que verse
+     * como producto propio desde la primera pantalla.
+     */
+    const val TEMA_BIENVENIDA = "medianoche"
     private const val DIR = "themes"
     private const val ASSET_DIR = "themes"
 
@@ -41,6 +49,20 @@ object ThemeStore {
 
     /** El tema puesto, o null para el aspecto de siempre. */
     val active = _active.asStateFlow()
+
+    private val _activeId = MutableStateFlow("")
+
+    /**
+     * Solo el id del tema puesto, que es lo unico que necesita el reproductor
+     * para saber que forma dibujar. Vacio cuando no hay tema.
+     */
+    val activeId = _activeId.asStateFlow()
+
+    /** Un solo lugar pone el tema activo, para que el id no se desincronice. */
+    private fun ponerActivo(tema: InstalledTheme?) {
+        _active.value = tema
+        _activeId.value = tema?.spec?.id ?: ""
+    }
 
     @Volatile
     private var initialized = false
@@ -67,15 +89,23 @@ object ThemeStore {
         _themes.value = byId.values.sortedBy { it.spec.displayName.lowercase() }
 
         val activeId = prefs(app).getString(KEY_ACTIVE, null)
-        _active.value = _themes.value.firstOrNull { it.spec.id == activeId }
+        val elegido = prefs(app).getBoolean(KEY_CHOSEN, false)
+        ponerActivo(
+            when {
+                // Ya eligio algo: se respeta, incluso si eligio "aspecto original".
+                elegido -> _themes.value.firstOrNull { it.spec.id == activeId }
+                // Nunca eligio: el tema de bienvenida.
+                else -> _themes.value.firstOrNull { it.spec.id == TEMA_BIENVENIDA }
+            },
+        )
     }
 
     /** Pone un tema. Devuelve false si no existe. */
     fun apply(context: Context, id: String): Boolean {
         val app = context.applicationContext
         val target = _themes.value.firstOrNull { it.spec.id == id } ?: return false
-        prefs(app).edit().putString(KEY_ACTIVE, target.spec.id).apply()
-        _active.value = target
+        prefs(app).edit().putString(KEY_ACTIVE, target.spec.id).putBoolean(KEY_CHOSEN, true).apply()
+        ponerActivo(target)
         // Un tema que trae mueble lo enciende al ponerse; uno que no lo trae no
         // toca lo que el usuario haya elegido. La regla vive en ThemeSpec y tiene
         // su test: deckAfterApply.
@@ -86,8 +116,8 @@ object ThemeStore {
 
     /** Vuelve al aspecto de siempre. */
     fun clear(context: Context) {
-        prefs(context.applicationContext).edit().remove(KEY_ACTIVE).apply()
-        _active.value = null
+        prefs(context.applicationContext).edit().remove(KEY_ACTIVE).putBoolean(KEY_CHOSEN, true).apply()
+        ponerActivo(null)
     }
 
     /**
