@@ -242,6 +242,9 @@ android {
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
             // Los dos jars de kuromoji traen el mismo archivo de colaboradores.
             excludes += "META-INF/CONTRIBUTORS.md"
+            // Y la misma licencia que BouncyCastle: con una copia alcanza,
+            // igual que en el modulo de telefono.
+            pickFirsts += setOf("META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.md")
             // BouncyCastle data nothing here reads (~1.2 MB); see app/build.gradle.kts.
             excludes += setOf(
                 "org/bouncycastle/pqc/**",
